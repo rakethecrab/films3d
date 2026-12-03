@@ -19,5 +19,5 @@ for ((a=0; a<TOTAL; a+=CH)); do
 done
 ls "$OUT"/chunks/c*.mp4 | sed "s#^#file '$PWD/#; s#\$#'#" > "$OUT/list.txt"
 ffmpeg -v error -y -f concat -safe 0 -i "$OUT/list.txt" -c copy "$OUT/video_silent.mp4"
-ffmpeg -v error -y -i "$OUT/video_silent.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest "$OUT/final.mp4"
+ffmpeg -v error -y -i "$OUT/video_silent.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 -c:v copy -af apad -c:a aac -b:a 192k -t "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/video_silent.mp4")" "$OUT/final.mp4"
 echo "FINAL $OUT/final.mp4"
