@@ -218,9 +218,9 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0, pos: [0.0, 1.65, 0.1], look: [0.0, 2.12, 0.79], fov: 38, roll: -3 },
       { t: t0 + 0.05, dur: 1.0, pos: [0.0, 1.72, 0.2], look: [0.0, 2.12, 0.79], fov: 36, roll: 2 },
     ], t, 0.006);
-    case 21: return keyed([ // the observation deck on a bright day
-      { t: t0, pos: [DECK[0] + 2.2, DECK[1] + 4.3, DECK[2] + 4.6], look: [DECK[0] - 0.6, DECK[1] + 0.9, DECK[2] - 2], fov: 52, roll: 3 },
-      { t: t0 + 0.05, dur: 1.0, pos: [DECK[0] + 2.0, DECK[1] + 4.25, DECK[2] + 4.2], look: [DECK[0] - 0.6, DECK[1] + 0.9, DECK[2] - 2], fov: 50, roll: -2 },
+    case 21: return keyed([ // the observation deck on a bright day: on the deck, along the parapet, sky and city beyond
+      { t: t0, pos: [DECK[0] - 4.8, DECK[1] + 1.6, DECK[2] - 1.9], look: [DECK[0] + 0.6, DECK[1] + 1.3, DECK[2] + 1.2], fov: 50, roll: 3 },
+      { t: t0 + 0.05, dur: 1.0, pos: [DECK[0] - 4.4, DECK[1] + 1.6, DECK[2] - 1.7], look: [DECK[0] + 0.6, DECK[1] + 1.3, DECK[2] + 1.2], fov: 48, roll: -2 },
     ], t);
     case 22: return keyed([ // brass plaque on the marble
       { t: t0, pos: K(0.12, 1.42, -0.85), look: K(0.0, 1.45, -1.99), fov: 40, roll: -2 },

@@ -362,9 +362,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     case 9: case 10: {
       const sp = stretcherAt(id, t)!, ry = id === 10 ? smooth((t - SHOTS[9].a / FPS - 0.4) / 1.0) : 0;
       const along = (d: number): V3 => [sp[0] + d * Math.cos(ry * Math.PI / 2), 0, sp[2] - d * Math.sin(ry * Math.PI / 2)];
-      const lift = id === 9 ? smooth((t - t0 - 0.2) / 0.8) : 1;
+      const lift = id === 9 ? smooth((t - t0 - 0.05) / 0.4) : 1;
       const bp = along(0);
-      betty({ o: BETTY_BARE, at: [bp[0] - cam.right.x * 0.8, 0.95 - 0.5 * (1 - lift), bp[2] - cam.right.z * 0.8 + 0.02], roll: -1.45, expr: "dazed", look: 0, noBlob: true });
+      const tx = cam.pos.x - bp[0], tz = cam.pos.z - bp[2], tl = Math.hypot(tx, tz) || 1; // card sits on the near edge of the mattress
+      betty({ o: BETTY_BARE, at: [bp[0] - cam.right.x * 0.8 + tx / tl * 0.42, 1.05 - 0.25 * (1 - lift), bp[2] - cam.right.z * 0.8 + tz / tl * 0.42], roll: -1.45, expr: "dazed", look: 0, noBlob: true });
       const walk = id === 10 ? (t * 2) % 1 : 0;
       const r1 = id === 9 ? along(-0.8) : along(-1.35), r2 = id === 9 ? along(0.8) : along(1.35);
       add({ i: 3, o: RESCUE1, at: [r1[0], 0, r1[2] + (id === 9 ? -0.45 : 0.35)], mode: id === 10 ? "stroll" : "stand", phase: walk, expr: "stern", look: 1 });
