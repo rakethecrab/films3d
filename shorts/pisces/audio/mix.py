@@ -1,6 +1,8 @@
-# Final mix for "Pisces III": voice (unchanged), three ElevenLabs music cues (tense bed -> urgent rescue -> warm
+# Final mix for "Pisces III": voice (room tail + room tone, scripts/voicefx.py), three ElevenLabs music cues (tense bed -> urgent rescue -> warm
 # resolution), ducked under the voice, ElevenLabs SFX on word onsets. Output: mix.wav 48 kHz stereo, picture length, -14 LUFS.
-import json, subprocess, numpy as np, os
+import json, subprocess, numpy as np, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../scripts'))
+from voicefx import polish, duck_gain
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
 words = json.load(open(os.path.join(HERE, "../voice/words.json")))
@@ -31,10 +33,7 @@ put(tense, 0.0, 0, fade_out=0.6, max_len=W(74) + 0.3, dst=music)
 put(urgent, W(74) - 0.15, 2, fade_out=0.5, max_len=W(101) - W(74) + 0.4, dst=music)
 put(warm, W(101) - 0.1, 0, fade_in=0.4, fade_out=0.5, max_len=W(119) - W(101) + 0.2, dst=music)
 put(tense, W(119) - 0.05, -2, fade_in=0.1, max_len=TOTAL - W(119), dst=music)
-env = np.convolve(np.abs(voice).mean(1), np.ones(int(0.25 * SR)) / int(0.25 * SR), mode="same")
-speech = np.clip(env / 0.02, 0, 1)
-gain = db(-9) * (1 - speech) + db(-16) * speech
-gain = np.convolve(gain, np.ones(int(0.12 * SR)) / int(0.12 * SR), mode="same")
+gain = duck_gain(voice, SR)
 out += music * gain[:, None]
 
 S = {n[:-4]: load(os.path.join(HERE, "sfx", n)) for n in os.listdir(os.path.join(HERE, "sfx"))}
@@ -67,7 +66,7 @@ put(S["whoosh"], W(105) - 0.12, -12)
 put(S["groan"], W(119) - 0.05, -12, fade_out=0.5)
 put(S["drip"], W(121), -12)
 
-out += voice
+out += polish(voice, SR)
 peak = np.abs(out).max(); out /= max(1.0, peak / 0.97)
 tmp = os.path.join(HERE, "mix_raw.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=out.astype(np.float32).tobytes(), check=True)
