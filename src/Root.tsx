@@ -2,9 +2,11 @@ import React from "react";
 import { Composition } from "remotion";
 import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { NoonsShort, NOONS_FRAMES } from "./videos/noons/Noons";
+import { PiscesShort, PISCES_FRAMES } from "./videos/pisces/Pisces";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="PiscesShort" component={PiscesShort} durationInFrames={PISCES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="NoonsShort" component={NoonsShort} durationInFrames={NOONS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   </>
