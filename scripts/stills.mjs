@@ -10,7 +10,7 @@ import path from "node:path";
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
 const browserExecutable = process.env.CHROME || "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const chromiumOptions = { gl: process.env.GL || "angle" };
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+const serveUrl = process.env.SERVE_URL ? path.resolve(process.env.SERVE_URL) : await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
 const inputProps = process.env.PROPS ? JSON.parse(process.env.PROPS) : {};
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "BridgeShort", browserExecutable, chromiumOptions, inputProps });
 const onBrowserLog = (l) => { if (!l.text.includes("kenney")) console.log(`[${l.type}]`, l.text.slice(0, 300)); };
