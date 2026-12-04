@@ -232,13 +232,13 @@ export const camAt = (id: number, f: number): Cam => {
 
 /** impact shakes: sign flips every frame, decays over 7 f */
 export const KICKS: number[] = [0.05, W(11) - 0.05, IMPACT_T(), W(31) - 0.05, W(54) - 0.05, W(59), W(92) - 0.03, W(119)].map((x) => x - 0.03);
-export const kickAt = (t: number) => {
+export const kickAt = (t: number) => { if (t >= 0) return 0; // no shakes: the camera only glides
   let a = 0;
   for (const k of KICKS) { const n = Math.round((t - k) * FPS); if (n >= 0 && n < 7) a += 0.012 * (1 - n / 7) * (n % 2 ? -1 : 1); }
   return a;
 };
 /** continuous rattle (the falling car) */
-export const rattleAt = (id: number, t: number) => (id === 1 || id === 23 || id === 3 || id === 13 || id === 5 && t < W(16)) ? 0.006 * Math.sin(t * 61) * Math.sin(t * 17 + 1) : 0;
+export const rattleAt = (id: number, t: number) => false && (id === 1 || id === 23 || id === 3 || id === 13 || id === 5 && t < W(16)) ? 0.006 * Math.sin(t * 61) * Math.sin(t * 17 + 1) : 0;
 
 // ---------------- depth of field ----------------
 export type Dof = { cInf: number; focus?: V3 };

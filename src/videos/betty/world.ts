@@ -351,8 +351,7 @@ export class World {
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 560; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
     let flick = 1;
-    if (id === 13) flick = t > (SHOTS[12].a / FPS) + 0.3 ? (Math.floor(t * 15) % 5 === 0 ? 0.35 : 0.9) : 1;
-    if (id === 1 || id === 23 || id === 3) flick = Math.floor(t * 12) % 7 === 0 ? 0.6 : 1;
+    if (id === 13) flick = 1 - 0.15 * smooth((t - SHOTS[12].a / FPS - 0.3) / 0.5); // a steady dim, no strobe
     TONE.uLitCol.value.set(L.lit[0] * flick, L.lit[1] * flick, L.lit[2] * flick); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
     CHAR.uCharTint.value.set(L.charTint[0] * flick, L.charTint[1] * flick, L.charTint[2] * flick); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
