@@ -78,7 +78,9 @@ export class World {
   private buildCity(b: Batch) {
     const R = this.root;
     const asphalt = lam("asphalt", () => ({ color: "#5d6068" }));
-    b.add(ground(-1500, 1500, -1500, 1500, 0, 50), asphalt);
+    // city ground, with holes where the shaft (x = +600) and the corridor (x = -600) sets sit, so their floors never z-fight it
+    for (const [x0, x1, z0, z1] of [[-1500, 1500, -1500, -150], [-1500, 1500, 150, 1500], [-450, 450, -150, 150], [-1500, -750, -150, 150], [750, 1500, -150, 150]])
+      b.add(ground(x0, x1, z0, z1, 0, 50), asphalt);
     const esb = lam("esb", () => ({ map: (() => { const t = esbHD(); t.repeat.set(1, 1); return t; })() }));
     for (const [hx, hz, f0, f1] of TIERS) b.add(boxGeo(V(-hx, f0 * FH, -hz), V(hx, f1 * FH, hz), 15), esb);
     // the mooring mast + spire above the 86th floor

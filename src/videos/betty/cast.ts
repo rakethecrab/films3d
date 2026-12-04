@@ -324,7 +324,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 3: {
-      betty({ o: BETTY_BARE, mode: "fall", expr: "shock", look: -1, at: inCar(0.05, 0.02 * Math.sin(t * 30), 0.32) });
+      betty({ o: BETTY_BARE, mode: "fall", expr: "shock", look: -1, at: inCar(0.05, 0, 0.32) });
       const u = clamp01((t - t0 + 0.05) / 0.9);
       const hp = inCar(0.05 + 0.45 * u, 1.72 + 0.55 * Math.sin(u * 2.6), 0.32 - 0.5 * u);
       out.fx.push({ key: "hat", cw: 200, ch: 140, draw: fxHat, x: hp[0], y: hp[1], z: hp[2], w: 0.17, h: 0.12, rot: u * 7 });
