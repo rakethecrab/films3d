@@ -166,3 +166,27 @@ export const mountainHD = (key: string, base: string, dark: string, light: strin
     g.globalAlpha = 1;
   }
 });
+/** soft macro patches with alpha (overlay to break ground tiling) */
+export const macroHD = (dark: string) => ctex("macro" + dark, 1024, 1024, (g, r) => {
+  g.clearRect(0, 0, 1024, 1024); g.filter = "blur(30px)";
+  for (let i = 0; i < 34; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024), rx = U(r, 60, 220), ry = U(r, 40, 140), a = U(r, 0, 3);
+    g.fillStyle = i % 3 ? dark : "#fff4dc"; g.globalAlpha = i % 3 ? U(r, 0.18, 0.32) : U(r, 0.12, 0.22);
+    for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, 7); g.fill(); } }
+  g.filter = "none"; g.globalAlpha = 1;
+});
+/** a long wispy painted cloud streak with a thin ink edge and a cool underside */
+export const streakHD = (seed: number) => ctex("streak" + seed, 1024, 256, (g, r) => {
+  for (let k = 0; k < seed; k++) r();
+  const lobes: [number, number, number][] = [], n = 7 + Math.floor(U(r, 0, 5));
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; lobes.push([80 + t * 864 + U(r, -20, 20), 150 + U(r, -18, 10), (18 + 40 * Math.sin(Math.PI * t)) * U(r, 0.7, 1.2)]); }
+  const path = (k: number, dy: number) => { g.beginPath(); for (const [x, y, rr] of lobes) { g.moveTo(x + rr * 2 * k, y + dy); g.ellipse(x, y + dy, rr * 2 * k, rr * k, 0, 0, 7); } };
+  g.fillStyle = "rgba(40,50,80,0.55)"; path(1.07, 2); g.fill();
+  g.fillStyle = "#c9d6ea"; path(1, 0); g.fill();
+  g.fillStyle = "#ffffff"; path(0.86, -7); g.fill();
+});
+/** the moon: a pale disc with craters and an ink edge */
+export const moonHD = () => ctex("moonHD", 256, 256, (g, r) => {
+  g.fillStyle = "#f4efd8"; g.beginPath(); g.arc(128, 128, 110, 0, 7); g.fill();
+  g.fillStyle = "#d8d0b4"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(U(r, 60, 190), U(r, 60, 190), U(r, 8, 22), 0, 7); g.fill(); }
+  g.strokeStyle = "#3a3428"; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 110, 0, 7); g.stroke();
+});

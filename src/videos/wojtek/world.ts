@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Batch, V, lam, col, flat, boxGeo, ground, box, mat4 } from "./geo";
 import { cloudHD, planksHD, grassHD, stoneHD, water } from "./paint";
 import { sandHD } from "./tex";
-import { groundHD, hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex, mountainHD } from "./ptex";
+import { groundHD, hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex, mountainHD, macroHD, streakHD, moonHD } from "./ptex";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -21,6 +21,21 @@ const SUN_SHOT: Record<number, { az?: number; el?: number }> = {
 const hdr = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
 const tex = (t: THREE.Texture, x: number, y: number) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
 
+/** big soft light/dark patches laid over a ground so its tile never reads as a repeat (tile 46 m) */
+const macro = (b: Batch, cx: number, cz: number, dark: string, half = 300) => {
+  b.add(ground(cx - half, cx + half, cz - half, cz + half, 0.006, 46), lam("macro" + dark, () => ({ map: macroHD(dark), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
+};
+/** scatter pebbles, stones and grass tufts in a ring around (cx, cz); stones only beyond rIn; skip = keep-clear circles */
+const clutter = (b: Batch, cx: number, cz: number, rOut: number, n: number, seed: number, stone: string, tuft: string, rIn = 3.2, skip: [number, number, number][] = []) => {
+  const rk = col(stone), rk2 = col("#6e6258"), tf = col(tuft);
+  for (let i = 0; i < n; i++) {
+    const a = rnd(i, seed) * Math.PI * 2, d = 0.8 + Math.sqrt(rnd(i, seed + 1)) * rOut, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, k = rnd(i, seed + 2);
+    if (skip.some(([sx, sz, sr]) => Math.hypot(x - sx, z - sz) < sr)) continue;
+    if (k < 0.5) { const r = 0.035 + rnd(i, seed + 3) * 0.07; b.add(new THREE.DodecahedronGeometry(r).scale(1.3, 0.6, 1).translate(x, r * 0.25, z), i % 3 ? rk : rk2); }
+    else if (k < 0.78) { const r = 0.07 + rnd(i, seed + 4) * 0.07; b.add(new THREE.IcosahedronGeometry(r, 1).scale(1.4, 0.55, 1.2).translate(x, r * 0.3, z), tf); }
+    else if (d > rIn) { const r = 0.15 + rnd(i, seed + 5) * 0.3; b.add(new THREE.DodecahedronGeometry(r).scale(1.4, 0.65, 1.1).rotateY(k * 9).translate(x, r * 0.2, z), lam("greyRock", () => ({ map: greyRockHD() }))); }
+  }
+};
 /** an irregular painted mountain cone */
 const mountain = (b: Batch, x: number, z: number, rad: number, hgt: number, seed: number, pal = 0, snow = 0) => {
   const g = new THREE.ConeGeometry(rad, hgt, 28, 6), P = g.attributes.position as THREE.BufferAttribute;
@@ -76,7 +91,7 @@ export class World {
   private sunCache = new Map<number, THREE.Vector3>();
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
-  private clouds: THREE.Mesh[] = [];
+  private clouds: THREE.Mesh[] = []; private streaks: THREE.Mesh[] = []; private sunDisc!: THREE.Mesh; private moon!: THREE.Mesh; private stars!: THREE.Points;
   private ship = new THREE.Group(); private plank = new THREE.Group(); private door = new THREE.Group();
   private tentRoof!: THREE.Mesh; private lanterns: THREE.Mesh[] = []; private stack: THREE.Mesh[] = []; private bucket = new THREE.Group();
 
@@ -101,6 +116,18 @@ export class World {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudHD(i % 4, LOOK.day.cloud), color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
       m.layers.set(NOINK); this.clouds.push(m); R.add(m);
     }
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakHD(i % 6), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      m.layers.set(NOINK); this.streaks.push(m); R.add(m);
+    }
+    const glow = document.createElement("canvas"); glow.width = glow.height = 256; { const g = glow.getContext("2d")!, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+      gr.addColorStop(0, "rgba(255,250,225,1)"); gr.addColorStop(0.32, "rgba(255,246,210,1)"); gr.addColorStop(0.36, "rgba(255,236,180,0.55)"); gr.addColorStop(1, "rgba(255,230,170,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+    this.sunDisc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), transparent: true, depthWrite: false, fog: false }));
+    this.moon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: moonHD(), transparent: true, depthWrite: false, fog: false }));
+    { const P: number[] = []; for (let i = 0; i < 700; i++) { const a = rnd(i, 41) * Math.PI * 2, e = Math.asin(0.04 + rnd(i, 42) * 0.96); P.push(Math.cos(a) * Math.cos(e) * 1000, Math.sin(e) * 1000, Math.sin(a) * Math.cos(e) * 1000); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+      this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff6dc", size: 3.2, sizeAttenuation: false, fog: false, depthWrite: false })); this.stars.frustumCulled = false; }
+    for (const m of [this.sunDisc, this.moon, this.stars]) { m.layers.set(NOINK); m.renderOrder = 0; R.add(m); }
     const b = new Batch(), inner = new Batch();
     this.buildDock(b);
     this.buildRoad(b);
@@ -161,9 +188,9 @@ export class World {
   // ---------------- the Iranian road (x = +2000) ----------------
   private buildRoad(b: Batch) {
     const o = RD, p = (x: number, y: number, z: number) => V(o[0] + x, y, o[2] + z);
-    const sand = lam("roadSand", () => ({ map: tex(groundHD("road", "#d9b98a", "#b8946a", "#ecd3a8", "#9a8a5a"), 150, 150) }));
-    b.add(ground(o[0] - 600, o[0] + 600, -600, 600, 0, 20), sand);
-    b.add(ground(o[0] - 600, o[0] + 600, -6.4, -1.3, 0.015, 8), lam("road", () => ({ map: tex(groundHD("roadbed", "#b8946a", "#93714e", "#c9a67a", "#93714e", true), 150, 1) })));
+    const sand = lam("roadSand", () => ({ map: tex(groundHD("road", "#d9b98a", "#b8946a", "#ecd3a8", "#9a8a5a"), 1, 1) }));
+    b.add(ground(o[0] - 600, o[0] + 600, -600, 600, 0, 7), sand); macro(b, o[0], o[2], "#8a6a48"); clutter(b, o[0], 0.8, 14, 520, 11, "#a08a6a", "#8a9050", 3.6, [[o[0], -3.9, 2.6]]); sandbags(b, o[0] - 3.2, 2.6, 4, 0.3); sandbags(b, o[0] + 3.6, 3.0, 3, -0.5);
+    b.add(ground(o[0] - 600, o[0] + 600, -6.4, -1.3, 0.015, 8), lam("road", () => ({ map: tex(groundHD("roadbed", "#b8946a", "#93714e", "#c9a67a", "#93714e", true), 1, 1.57) })));
     for (let i = 0; i < 6; i++) addTruck(b, mat4(o[0] - 22 + i * 8.6, 0, -3.9, 0), true);
     for (let i = 0; i < 12; i++) { const x = o[0] - 60 + i * 12; b.add(box(x, 3.5, -8.5, 0.16, 7, 0.16), col("#6a4a30")); b.add(box(x, 6.6, -8.5, 0.1, 0.1, 1.4), col("#6a4a30")); }
     for (const dz of [-0.6, 0.6]) b.add(box(o[0], 6.7, -8.5 + dz, 144, 0.02, 0.02), col("#3a3a3a"));
@@ -180,8 +207,11 @@ export class World {
   // ---------------- the camp (x = -2000): tents, washing line; tent interior, shower hut, command tent ----------------
   private buildCamp(b: Batch, inner: Batch) {
     const R = this.root, o = CP;
-    const sand = lam("campSand", () => ({ map: tex(groundHD("camp", "#e3c896", "#c4a474", "#f2dcb0", "#9a9a5a"), 150, 150) }));
-    b.add(ground(o[0] - 600, o[0] + 600, -600, 1200, 0, 20), sand);
+    const sand = lam("campSand", () => ({ map: tex(groundHD("camp", "#e3c896", "#c4a474", "#f2dcb0", "#9a9a5a"), 1, 1) }));
+    b.add(ground(o[0] - 600, o[0] + 600, -600, 1200, 0, 7), sand); macro(b, o[0], o[2], "#9a7a50"); macro(b, HU[0], HU[2], "#9a7a50", 120); macro(b, TN[0], TN[2], "#9a7a50", 60);
+    clutter(b, o[0], 0, 14, 600, 21, "#a8946e", "#8a9050", 3.6);
+    clutter(b, HU[0], HU[2] + 2.5, 10, 420, 31, "#a8946e", "#8a9050", 3.0, [[HU[0], HU[2], 2.2]]);
+    sandbags(b, HU[0] + 2.8, HU[2] + 3.2, 3, -0.6); sandbags(b, HU[0] - 3.4, HU[2] + 1.0, 3, 1.3);
     const can = lam("tentCan", () => ({ map: tex(canvasHD(), 2, 1) }));
     const tent = (x: number, z: number, w = 3.2, d = 4, hgt = 2.3, ry = 0) => {
       b.add(tentGeo(w, d, hgt).rotateY(ry).translate(x, 0, z), can);
@@ -217,6 +247,12 @@ export class World {
     }
     for (const [x, z] of [[-2.7, 1.9], [2.6, -2.0], [2.7, 1.7]]) inner.add(box(t[0] + x, 0.25, t[2] + z, 0.5, 0.5, 0.5), lam("crateW", () => ({ map: crateHD() })));
     this.lantern(V(t[0] - 2.7, 1.2, t[2] + 1.9));
+    inner.add(boxGeo(V(t[0] - 3.1, 0.004, t[2] - 2.5), V(t[0] + 3.1, 0.012, t[2] + 2.5)), lam("gsheet", () => ({ map: tex(canvasHD("gsheet", "#7d7454"), 3, 2) })));
+    for (const [x, z, c] of [[-1.2, -1.35, "#6e6a44"], [0.0, 1.45, "#7a6e4a"], [1.2, -1.4, "#6a6440"], [-2.4, 0.2, "#7a6e4a"], [2.4, 0.6, "#6e6a44"]] as const)
+      inner.add(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10).rotateZ(Math.PI / 2).scale(1, 0.8, 1).translate(t[0] + x, 0.14, t[2] + z), col(c)); // kit bags
+    for (const [x, z] of [[-1.2, 1.3], [0.0, -1.3], [1.2, 1.35], [2.4, -1.2]] as const) for (const dx of [-0.07, 0.07])
+      inner.add(box(t[0] + x + dx, 0.05, t[2] + z, 0.1, 0.1, 0.26), col("#3a2a1e")); // boots
+    for (const [x, z] of [[-0.6, -1.5], [0.6, 1.5], [1.8, -1.55]] as const) inner.add(new THREE.CylinderGeometry(0.08, 0.07, 0.06, 12).translate(t[0] + x, 0.04, t[2] + z), col("#8e959a")); // mess tins
     // ---- HU: corrugated tin shower hut, door on +z ----
     const hu = HU, tin = lam("tin", () => ({ map: tex(tinHD(), 1, 1), side: THREE.DoubleSide }));
     const W2 = 1.5, D2 = 1.6, H2 = 2.5;
@@ -259,8 +295,8 @@ export class World {
     inner.add(box(m[0] + 0.3, 1.75, m[2] - 2.92, 2.6, 1.7, 0.06), col("#6a4a30"));
     const map = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), flat("medmap", () => ({ map: medMapTex() })));
     map.position.set(m[0] + 0.3, 1.75, m[2] - 2.88); R.add(map);
-    inner.add(box(m[0] + 0.05, 0.82, m[2] - 1.2, 2.0, 0.06, 0.9), lam("table", () => ({ map: tex(planksHD(), 0.5, 0.3) })));
-    for (const dx of [-0.9, 0.9]) for (const dz of [-0.38, 0.38]) inner.add(box(m[0] + 0.05 + dx, 0.4, m[2] - 1.2 + dz, 0.06, 0.8, 0.06), col("#5a4030"));
+    inner.add(box(m[0] + 0.25, 0.82, m[2] - 1.2, 1.6, 0.06, 0.9), lam("table", () => ({ map: tex(planksHD(), 0.5, 0.3) })));
+    for (const dx of [-0.72, 0.72]) for (const dz of [-0.38, 0.38]) inner.add(box(m[0] + 0.25 + dx, 0.4, m[2] - 1.2 + dz, 0.06, 0.8, 0.06), col("#5a4030"));
     inner.add(box(m[0] - 1.45, 0.76, m[2] - 0.62, 1.3, 0.05, 0.7), lam("table", () => ({ map: tex(planksHD(), 0.5, 0.3) })));
     for (const dx of [-0.6, 0.6]) for (const dz of [-0.3, 0.3]) inner.add(box(m[0] - 1.45 + dx, 0.38, m[2] - 0.62 + dz, 0.05, 0.76, 0.05), col("#5a4030"));
     // typewriter + ink pad + lamp
@@ -268,8 +304,8 @@ export class World {
     inner.add(box(m[0] - 1.55, 0.95, m[2] - 0.74, 0.46, 0.06, 0.08), col("#3a3a40"));
     for (let i = 0; i < 12; i++) inner.add(new THREE.CylinderGeometry(0.009, 0.009, 0.006, 8).translate(m[0] - 1.71 + (i % 6) * 0.06, 0.935, m[2] - 0.55 + Math.floor(i / 6) * 0.05), col("#e9e5da"));
     inner.add(box(m[0] - 0.85, 0.8, m[2] - 0.5, 0.14, 0.03, 0.1), col("#2a2a6a"));
-    inner.add(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8).translate(m[0] - 2.0, 1.0, m[2] - 0.8), col("#3a3a40"));
-    this.lantern(V(m[0] - 1.95, 1.25, m[2] - 0.78), 0.07);
+    inner.add(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8).translate(m[0] - 0.95, 1.0, m[2] - 0.85), col("#3a3a40"));
+    this.lantern(V(m[0] - 0.95, 1.25, m[2] - 0.85), 0.07);
     inner.add(box(m[0] - 1.8, 0.24, m[2] - 1.08, 0.46, 0.48, 0.42), lam("crateW", () => ({ map: crateHD() })));
   }
   private lantern(p: THREE.Vector3, r = 0.1) {
@@ -280,8 +316,8 @@ export class World {
   // ---------------- Monte Cassino (z = +2000) ----------------
   private buildCass(b: Batch) {
     const o = CS, P = (x: number, y: number, z: number) => V(o[0] + x, o[1] + y, o[2] + z);
-    b.add(ground(-600, 600, o[2] - 600, o[2] + 600, 0, 30), lam("cassDirt", () => ({ map: tex(groundHD("cass", "#9c8466", "#7d6650", "#b49c7c", "#7a7a4a"), 150, 150) })));
-    b.add(ground(-30, 30, o[2] - 1.2, o[2] + 1.6, 0.015, 8), lam("cassPath", () => ({ map: tex(groundHD("cassPath", "#8a6e52", "#6e5640", "#a08466", "#6e5640", true), 8, 1) })));
+    b.add(ground(-600, 600, o[2] - 600, o[2] + 600, 0, 7), lam("cassDirt", () => ({ map: tex(groundHD("cass", "#9c8466", "#7d6650", "#b49c7c", "#7a7a4a"), 1, 1) }))); macro(b, o[0], o[2], "#5e4a38"); clutter(b, o[0], o[2], 16, 650, 41, "#7a6a5a", "#7a7a4a", 3.8, [[o[0] + 4.8, o[2] - 3.2, 4.2], [o[0] + 4.6, o[2] + 0.4, 1.2]]);
+    b.add(ground(-30, 30, o[2] - 1.2, o[2] + 1.6, 0.015, 8), lam("cassPath", () => ({ map: tex(groundHD("cassPath", "#8a6e52", "#6e5640", "#a08466", "#6e5640", true), 1, 2.86) })));
     const rock = lam("greyRock", () => ({ map: greyRockHD() }));
     for (let i = 0; i < 90; i++) {
       const a = rnd(i, 1) * Math.PI * 2, d = 6 + rnd(i, 2) * 70, r = 0.4 + rnd(i, 3) * (d > 20 ? 4 : 1.2);
@@ -409,6 +445,20 @@ export class World {
       m.position.set(cam.position.x + Math.cos(a) * d, 260 + (i % 4) * 42, cam.position.z + Math.sin(a) * d); m.scale.set(w, w / 2, 1);
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
     });
+    // painted streak clouds low in the sky, the sun disc by day, moon + stars at night (placed around the view direction)
+    const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd); const yaw = Math.atan2(fwd.z, fwd.x);
+    const skyOn = s.set !== "badge" && s.set !== "tent" && s.set !== "cmd", isNight = s.light === "night", dayish = skyOn && !isNight && s.light !== "zoo" && s.light !== "dream";
+    const place = (m: THREE.Object3D, az: number, el: number, d: number) => { m.position.set(cam.position.x + Math.cos(az) * Math.cos(el) * d, cam.position.y + Math.sin(el) * d, cam.position.z + Math.sin(az) * Math.cos(el) * d); m.lookAt(cam.position); };
+    this.streaks.forEach((m, i) => {
+      m.visible = dayish || (skyOn && s.light === "zoo");
+      const az = yaw + (i / 18 - 0.5) * 2.6 + (rnd(i, 51) - 0.5) * 0.15 + t * 0.004, el = THREE.MathUtils.degToRad(7 + rnd(i, 52) * 22), w = 90 + rnd(i, 53) * 110;
+      place(m, az, el, 950); m.scale.set(w, w / 4, 1);
+      (m.material as THREE.MeshBasicMaterial).color.setScalar(s.light === "zoo" ? 0.8 : s.light === "golden" || s.light === "sunset" ? 1.0 : 1.05);
+      if (s.light === "golden" || s.light === "sunset") (m.material as THREE.MeshBasicMaterial).color.setRGB(1.05, 0.88, 0.75);
+    });
+    this.sunDisc.visible = dayish && s.light !== "morning"; place(this.sunDisc, yaw + 0.38, THREE.MathUtils.degToRad(s.light === "golden" || s.light === "sunset" ? 9 : 19), 1000); this.sunDisc.scale.setScalar(s.light === "golden" ? 150 : 110);
+    this.moon.visible = this.stars.visible = skyOn && isNight; place(this.moon, yaw - 0.22, THREE.MathUtils.degToRad(11), 1000); this.moon.scale.setScalar(55);
+    this.stars.position.copy(cam.position);
     // ---- set dressing that moves ----
     const [sx, sz] = shipOff(id, t);
     this.ship.position.set(sx, 0, sz);

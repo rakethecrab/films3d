@@ -499,7 +499,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 17: {
       add({ i: 2, o: KEEPER, at: m(-1.8, 0, -1.08), mode: "sit", expr: "stern", look: 1 });
-      bear({ at: m(0.25, 0, -1.25), cap: true, expr: "proud", facing: -1 });
+      bear({ at: m(-0.55, 0, 0.05), cap: true, expr: "proud", facing: -1 });
       break;
     }
     case 18: {
@@ -545,6 +545,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       for (let q = 0; q < 5; q++) { const p = s(-3.0 + q * 1.3 + 0.5 * (t - t0), 0, 0.6 - q * 0.25); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.4 + q * 0.3) % 1, expr: q % 2 ? "nervous" : "scared", look: 0, tilt: 5 }); carryCrate(p); }
       for (let q = 0; q < 3; q++) { const u = clamp01((t - t0 - q * 0.4) / 0.9); if (u > 0 && u < 1) out.fx.push({ key: "trail", cw: 512, ch: 64, soft: true, draw: fxTrail, x: s(-14 + 30 * u, 0, 0)[0], y: 12 + q * 2 + 2 * Math.sin(u * 3), z: s(0, 0, -8 - q * 3)[2], w: 6, h: 0.75 }); }
       fx(out, t, t0 + 0.6, 0.35, "flash", 500, 500, (p, u) => fxFlash(p, u), s(14, 6, -70), 10, 10, 6);
+      add({ i: 46, o: KEEPER, at: s(-0.6, 0, 3.0), expr: "scared", look: 0, tilt: -4 });
       break;
     }
     case 25: {
@@ -564,12 +565,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 28: {
       const u = lapse(t), trips = 3, ph = (u * trips) % 1, go = ph < 0.5, a = go ? ph * 2 : 2 - ph * 2;
-      const p = s(lerp(-3.0, 3.2, a), 0, lerp(0.7, 0.3, a));
+      const p = s(lerp(-0.6, 3.3, a), 0, lerp(0.8, 0.5, a));
       bear({ at: p, pose: "carry", lift: 0, phase: (t * 2.2) % 1, facing: go ? 1 : -1, expr: "happy" });
-      add({ i: 3, o: soldierW(0), at: s(0.4, 0, 2.2), expr: "laugh", wave: 1 });
-      add({ i: 4, o: soldierW(2), at: s(-1.9, 0, 2.0), expr: "grin", wave: 1 });
-      add({ i: 5, o: soldierW(1), at: s(5.6, 0, 1.0), expr: "smile", look: -1, wave: 1 });
-      add({ i: 6, o: KEEPER, at: s(-4.2, 0, 1.6), expr: "grin", look: 1 });
+      add({ i: 6, o: KEEPER, at: s(1.1, 0, 3.4), expr: "grin", look: 1, wave: 1 });
+      add({ i: 5, o: soldierW(1), at: s(5.9, 0, 0.6), expr: "smile", look: -1, wave: 1 });
+      add({ i: 4, o: soldierW(2), at: s(-1.6, 0, 1.2), expr: "laugh", look: 1 });
       break;
     }
     case 29: {

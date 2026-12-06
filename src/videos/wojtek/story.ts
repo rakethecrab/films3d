@@ -161,7 +161,7 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0, pos: d(-6, 1.6, -1.6), look: d(-10, 0.9, 3.6), fov: 46, roll: 0 },
       { t: t0 + 0.05, dur: 3.2, pos: d(-3.8, 2.6, -6.5), look: d(-10, 1.0, 3.6), fov: 50, roll: 0 },
     ], t);
-    case 17: return P(id, t, m(-2.0, 1.6, 2.8), m(-0.8, 1.1, -0.9), 48, 2, 0.1); // typing; Wojtek at attention
+    case 17: return P(id, t, m(-1.05, 1.5, 2.95), m(-1.1, 1.1, -0.6), 52, 2, 0.1); // typing; Wojtek at attention
     case 18: return P(id, t, m(-1.6, 1.25, 0.25), m(-1.55, 0.85, -0.6), 36, -2, 0.12); // the serial number typed (insert)
     case 19: return P(id, t, m(-0.55, 1.35, 0.25), m(-0.5, 0.82, -0.45), 38, 2, 0.12); // the paybook stamped
     case 20: return P(id, t, m(0.6, 1.6, 1.8), m(0.65, 1.55, -1.2), 40, -2, 0.2); // the salute, slow push in
@@ -175,12 +175,12 @@ export const camAt = (id: number, f: number): Cam => {
     case 25: return P(id, t, s(3.0, 1.5, 3.5), s(1.6, 1.0, -0.6), 42, 2, 0.1); // hauling crates off the truck
     case 26: return P(id, t, s(-2.9, 1.8, 2.6), s(-1.6, 1.5, -0.6), 42, -2, 0.12); // the bear watches, head tilting
     case 27: return keyed([ // low-angle hero shot as he lifts the crate
-      { t: t0, pos: s(-1.4, 0.6, 2.3), look: s(-1.6, 1.8, -0.5), fov: 50, roll: 3 },
-      { t: t0 + 0.05, dur: 1.8, pos: s(-1.2, 0.55, 2.0), look: s(-1.6, 2.0, -0.5), fov: 48, roll: -2 },
+      { t: t0, pos: s(-1.4, 0.8, 2.4), look: s(-1.6, 1.25, -0.5), fov: 50, roll: 3 },
+      { t: t0 + 0.05, dur: 1.8, pos: s(-1.2, 0.75, 2.1), look: s(-1.6, 1.45, -0.5), fov: 48, roll: -2 },
     ], t);
     case 28: return keyed([ // fixed wide time-lapse, quick push at sunset
-      { t: t0, pos: s(2.2, 2.0, 8.5), look: s(1.0, 1.0, -0.8), fov: 46, roll: 0 },
-      { t: ts(29) - 0.9, dur: 0.8, ease: easeOut, pos: s(2.6, 1.9, 5.0), look: s(2.2, 1.3, 0), fov: 46, roll: 2 },
+      { t: t0, pos: s(1.6, 1.6, 7.2), look: s(1.9, 1.0, 0), fov: 44, roll: 0 },
+      { t: ts(29) - 0.9, dur: 0.8, ease: easeOut, pos: s(2.0, 1.55, 5.8), look: s(2.3, 1.15, 0), fov: 44, roll: 2 },
     ], t);
     case 29: return P(id, t, c(1.0, 1.7, 2.7), c(0.1, 1.5, 0), 40, -2, 0.12); // corporal's stripes on the armband
     case 30: return P(id, t, at(BG, 0, 1.6, 3.2), at(BG, 0, 1.6, 0), 40, 0, 0.12); // the badge
