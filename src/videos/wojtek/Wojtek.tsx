@@ -158,6 +158,33 @@ const useFont = () => {
   return ready;
 };
 
+
+/** end card: a small clean subscribe pill pops up, a cursor taps it, it flips to SUBSCRIBED and the bell rings */
+const Subscribe: React.FC = () => {
+  const f = useCurrentFrame(), k = f - (TOTAL - 72);
+  if (k < 0) return null;
+  const pop = (a: number) => { const u = Math.min(1, Math.max(0, a / 9)); return 1 - Math.pow(1 - u, 3) * Math.cos(u * 4.2); }; // springy 0..1
+  const sc = pop(k), click = 30, done = k >= click + 2, press = k >= click && k < click + 4 ? 0.92 : 1;
+  const cur = Math.min(1, Math.max(0, (k - 10) / 18)), ce = 1 - Math.pow(1 - cur, 3);
+  const cx = 140 * (1 - ce) + 48, cy = 120 * (1 - ce) + 34, bell = done ? Math.sin((k - click) * 1.4) * Math.max(0, 1 - (k - click) / 22) * 22 : 0;
+  const out = Math.min(1, Math.max(0, (TOTAL - 1 - f) / 6));
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top: "72.5%", opacity: out }}>
+      <div style={{ position: "relative", transform: `scale(${sc * press})`, display: "flex", alignItems: "center", gap: 18,
+        background: done ? "#e9e6df" : "#e0262c", color: done ? "#2a2522" : "#fff", borderRadius: 999, padding: "18px 34px 18px 26px",
+        boxShadow: "0 6px 0 rgba(0,0,0,0.25)", border: "5px solid #1c1612", fontFamily: "WojCap, Inter, sans-serif", fontWeight: 900, fontSize: 44, letterSpacing: 1 }}>
+        <svg width="46" height="46" viewBox="0 0 24 24" style={{ transform: `rotate(${bell}deg)`, transformOrigin: "50% 10%" }}>
+          <path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5v4.2l1.8 2.3H3.7l1.8-2.3v-4.2A6.5 6.5 0 0 1 10.5 4.1v-.6A1.5 1.5 0 0 1 12 2zm-2.2 16h4.4a2.2 2.2 0 0 1-4.4 0z" fill={done ? "#2a2522" : "#fff"} />
+        </svg>
+        <span>{done ? "SUBSCRIBED" : "SUBSCRIBE"}</span>
+        {cur > 0 && <svg width="70" height="80" viewBox="0 0 24 28" style={{ position: "absolute", left: `calc(50% + ${cx}px)`, top: cy, transform: `scale(${press})` }}>
+          <path d="M8 1.5c1.1 0 2 .9 2 2v8.2l1-.2c.9-.2 1.8.3 2.1 1.1l.1.3.8-.2c.9-.2 1.8.3 2.1 1.2l.8-.1c1.1-.1 2 .7 2.1 1.8l.3 4.6c.2 3.4-2.3 6.3-5.7 6.3h-2.4c-2 0-3.8-1-4.9-2.7L2.6 19c-.6-.9-.4-2.1.5-2.7.8-.6 1.9-.5 2.6.2L6 17V3.5c0-1.1.9-2 2-2z" fill="#fff" stroke="#1c1612" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const WojtekShort: React.FC = () => {
   const f = useCurrentFrame();
   const ready = useFont();
@@ -173,6 +200,7 @@ export const WojtekShort: React.FC = () => {
       </AbsoluteFill>
       {dark > 0 && <AbsoluteFill style={{ background: "#020203", opacity: dark }} />}
       {caps && <Caption />}
+      <Subscribe />
       <Audio src={staticFile("wojtek/mix.wav")} />
     </AbsoluteFill>
   );

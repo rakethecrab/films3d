@@ -94,6 +94,8 @@ fx("rain", W(192) - 0.1, -24, fade_in=0.4, fade_out=0.8, max_len=W(214) - W(192)
 fx("call", W(204) - 0.05, -14)
 # 21 the irony: the horn, triumphant now
 fx("horn", W(214) - 0.05, -14, fade_out=0.8)
+# end card: the subscribe pill is tapped 42 frames before the end
+fx("tap", TOTAL - 42 / 30, -14)
 
 # the officer's long beat: total silence under the look-up (music too) for ~0.6 s before the tick
 k0, k1 = int((W(139) + 0.1) * SR), int((W(140) + 0.45) * SR)

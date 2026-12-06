@@ -113,7 +113,7 @@ export const bearFront = (p: Pen, o: BearOpts) => {
     cratePos = [300, cy];
     for (const s of [-1, 1]) { const a = S(s), b: P2 = [300 + s * (cw * 0.5 + 6), cy + 4]; arms.push({ a, k: [a[0] + s * (70 - 25 * k), (a[1] + b[1]) / 2 + 10], b, front: k < 0.5 }); }
   } else if (pose === "shell") {
-    for (const s of [-1, 1]) { const a = S(s), b: P2 = s < 0 ? [300 - 70, bcy + 70] : [300 + 80, bcy - 70]; arms.push({ a, k: [a[0] + s * 50, a[1] + 60], b, front: true }); }
+    for (const s of [-1, 1]) { const a = S(s), b: P2 = s < 0 ? [252, bcy - 72] : [346, bcy + 72]; arms.push({ a, k: [a[0] + s * 55, (a[1] + b[1]) / 2 + 25], b, front: true }); } // paws on the shell body (its axis runs up-left)
   } else if (pose === "bottle") {
     for (const s of [-1, 1]) { const a = S(s), b: P2 = s < 0 ? [hc[0] + R * 0.38, hc[1] + R * 0.22] : [hc[0] + R * 0.68, hc[1] + R * 0.02]; arms.push({ a, k: [a[0] + s * 40, a[1] + 40], b, front: true }); }
   } else if (pose === "beer") {
@@ -177,9 +177,11 @@ export const bearFront = (p: Pen, o: BearOpts) => {
   if (pose === "bottle") vodkaBottle(p, hc[0] + R, hc[1] - R * 0.25, -122, R * 1.15, ow * 0.55);
   if (pose === "beer") beerBottle(p, hc[0] + 118, hc[1] + R * 1.02, -56, R * 1.05, ow * 0.55);
   if (pose === "shell") { // a big brass artillery shell held across the chest
-    const g = p.g; g.save(); g.translate(300, bcy); g.rotate(-0.75);
-    p.poly([[-34, -120], [34, -120], [34, 110], [-34, 110]], "#d6ad42", ow * 0.7); p.poly([[-34, -120], [34, -120], [0, -200]], "#b8892c", ow * 0.7);
-    p.band([[-34, 80], [34, 80]], "#8a6a2a", 16, 3); p.stroke([[-18, -100], [-18, 60]], 8, "rgba(255,245,200,0.6)"); g.restore();
+    const g = p.g; g.save(); g.translate(300, bcy); g.rotate(-0.55);
+    p.poly([[-42, -150], [42, -150], [42, 150], [-42, 150]], "#d6ad42", ow * 0.7);
+    p.poly([[-42, -150], [-30, -205], [-12, -240], [12, -240], [30, -205], [42, -150]], "#b8892c", ow * 0.7);
+    p.poly([[-46, 150], [46, 150], [46, 172], [-46, 172]], "#c99a34", ow * 0.7);
+    p.band([[-42, 112], [42, 112]], "#8a6a2a", 18, 3); p.band([[-42, -120], [42, -120]], "#a07a2a", 10, 3); p.stroke([[-22, -130], [-22, 100]], 10, "rgba(255,245,200,0.6)"); g.restore();
   }
   for (const m of arms) if (m.front && !(cratePos && lift < 0.5)) drawArm(m);
   if (cratePos && lift >= 0.5) crate(p, cratePos[0], cratePos[1], cub ? 170 : 270, cub ? 125 : 190, ow * 0.6);
