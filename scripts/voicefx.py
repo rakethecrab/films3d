@@ -54,3 +54,45 @@ def duck_gain(voice, sr, under_db=-16.0, gap_db=-9.0, attack=0.06, release=0.8, 
     gain_db = gap_db + (under_db - gap_db) * g
     gain = np.interp(np.arange(len(voice)), np.arange(m) * hop + hop / 2, 10 ** (gain_db / 20))
     return gain.astype(np.float32)
+
+
+# ---------------- house v2 audio (matched to the reference measurements, out/compare/audio) ----------------
+# REF: music bed from 0 s to the end ~13-15 dB under the voice, never silent (no pause below -35 dBFS), sentence pauses
+# 0.2-0.3 s, warm voice (speech centroid ~570 Hz, 45 % of the energy at 80-250 Hz), SFX ~4-6 dB lower than ours with no
+# level jumps on cuts, loudness -14 LUFS / LRA ~2.5 LU / true peak -2 dBTP.
+WARM_AF = "bass=g=4.5:f=160:w=0.8,equalizer=f=2200:t=q:w=1.0:g=-2.5"  # ffmpeg -af for the narration (before polish)
+MASTER_AF = "acompressor=threshold=-20dB:ratio=2.5:attack=15:release=250:makeup=2,loudnorm=I=-14:TP=-2:LRA=3"
+SFX_DB = -5.0      # extra trim on every SFX relative to the v1 levels
+MUSIC_UNDER_DB = -14.0
+
+
+def duck_gain_v2(voice, sr):
+    """Music gain for house v2: -14 dB under speech, only -10 dB in the gaps (the bed stays present throughout)."""
+    return duck_gain(voice, sr, under_db=-14.0, gap_db=-10.0, attack=0.08, release=0.6)
+
+
+def cap_pauses(voice, sr, words, max_gap=0.3, keep=0.22):
+    """Shorten every gap between words longer than max_gap to `keep` seconds. voice (N, C) float, words [{w,s,e}].
+    Returns (voice, words) with the word times shifted to match."""
+    import copy
+    out, ws, last = [], copy.deepcopy(words), 0
+    for i in range(1, len(ws) + 1):
+        if i < len(words) and words[i]["s"] - words[i - 1]["e"] <= max_gap:
+            continue
+        end = words[i - 1]["e"] if i < len(words) else len(voice) / sr
+        seg_end = int(round((end + (keep if i < len(words) else 0)) * sr))
+        out.append(voice[last:seg_end])
+        if i < len(words):
+            cut = (words[i]["s"] - words[i - 1]["e"]) - keep
+            last = int(round(words[i]["s"] * sr))
+            for w in ws[i:]:
+                w["s"] -= cut; w["e"] -= cut
+    return np.concatenate(out), ws
+
+
+def bed_floor_ok(mix, sr, floor_db=-35.0, win=0.25):
+    """True when no 250 ms window of the mix falls below floor_db (the reference is never silent)."""
+    n = int(win * sr)
+    m = len(mix) // n
+    rms = np.sqrt(np.mean(mix[: m * n].reshape(m, n, -1) ** 2, axis=(1, 2)))
+    return bool(np.all(20 * np.log10(rms + 1e-9) > floor_db))
