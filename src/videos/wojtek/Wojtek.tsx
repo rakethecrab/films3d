@@ -122,10 +122,10 @@ const GROUPS: number[][] = (() => {
   WS.forEach((w, i) => {
     cur.push(i);
     const stop = /[.,:;!?]$/.test(w.w);
-    if (cur.length >= 4 || (stop && cur.length >= 2) || (stop && i + 1 < WS.length && WS[i + 1].s - w.e > 0.45)) { out.push(cur); cur = []; }
+    if (cur.length >= 4 || (stop && cur.length >= 2) || /[.!?]$/.test(w.w) || (stop && i + 1 < WS.length && WS[i + 1].s - w.e > 0.45)) { out.push(cur); cur = []; }
   });
   if (cur.length) out.push(cur);
-  for (let g = out.length - 1; g > 0; g--) if (out[g].length === 1 && out[g - 1].length <= 3 && !/[.!?]$/.test(WS[out[g - 1][out[g - 1].length - 1]].w)) { out[g - 1].push(...out[g]); out.splice(g, 1); }
+  for (let g = out.length - 1; g > 0; g--) if (out[g].length === 1 && out[g - 1].length <= 4 && !/[.!?]$/.test(WS[out[g - 1][out[g - 1].length - 1]].w)) { out[g - 1].push(...out[g]); out.splice(g, 1); }
   return out;
 })();
 const Caption: React.FC = () => {

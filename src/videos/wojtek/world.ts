@@ -157,7 +157,8 @@ export class World {
     for (let i = 0; i < 6; i++) b.add(boxGeo(V(o[0] - 3.4 + i * 1.1, 1.2, -3.52), V(o[0] - 2.8 + i * 1.1, 1.85, -3.5)), col(["#b5a06e", "#c7ae80", "#a99566"][i % 3]));
     // ---- TN: tent interior (cots, crates, lantern) ----
     const t = TN, tc = lam("tentIn", () => ({ map: tex(canvasHD("tentIn", "#d9c49a"), 2, 1), side: THREE.DoubleSide }));
-    inner.add(boxGeo(V(t[0] - 3.2, 0, t[2] - 2.6), V(t[0] + 3.2, 2.0, t[2] + 2.6), 0).scale(1, 1, 1), tc);
+    for (const [x0, z0, x1, z1] of [[-3.2, -2.6, 3.2, -2.56], [-3.2, 2.56, 3.2, 2.6], [-3.2, -2.6, -3.16, 2.6], [3.16, -2.6, 3.2, 2.6]])
+      inner.add(boxGeo(V(t[0] + x0, 0, t[2] + z0), V(t[0] + x1, 2.0, t[2] + z1)), tc); // open-topped walls (shot 6 looks down)
     const roofG = new THREE.CylinderGeometry(3.7, 3.7, 5.2, 3, 1, true).rotateX(Math.PI / 2).rotateZ(Math.PI / 2).scale(1, 0.5, 1).translate(t[0], 2.0 + 0.5 * 1.85 * 0.5 - 0.05, t[2]);
     const roof = new THREE.Mesh(roofG, tc); roof.receiveShadow = true; R.add(roof); this.tentRoof = roof;
     for (const x of [-1.8, -0.6, 0.6, 1.8]) {
