@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Batch, V, lam, col, flat, boxGeo, ground, box, mat4 } from "./geo";
 import { cloudHD, planksHD, grassHD, stoneHD, water } from "./paint";
 import { sandHD } from "./tex";
-import { groundHD, hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex } from "./ptex";
+import { groundHD, hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex, mountainHD } from "./ptex";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -21,6 +21,16 @@ const SUN_SHOT: Record<number, { az?: number; el?: number }> = {
 const hdr = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
 const tex = (t: THREE.Texture, x: number, y: number) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
 
+/** an irregular painted mountain cone */
+const mountain = (b: Batch, x: number, z: number, rad: number, hgt: number, seed: number, pal = 0, snow = 0) => {
+  const g = new THREE.ConeGeometry(rad, hgt, 28, 6), P = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < P.count; i++) { const px = P.getX(i), pz = P.getZ(i), a = Math.atan2(pz, px);
+    const k = 1 + 0.16 * Math.sin(3 * a + seed) + 0.08 * Math.sin(7 * a + seed * 2.3) + 0.04 * Math.sin(13 * a + seed); P.setX(i, px * k); P.setZ(i, pz * k); }
+  g.computeVertexNormals(); g.translate(x, hgt / 2, z);
+  const PAL: [string, string, string][] = [["#c4a074", "#93714e", "#e0c79c"], ["#b8936a", "#856448", "#d6b88c"], ["#a89a92", "#7a6e6a", "#cfc4bc"], ["#8a7a66", "#5e5244", "#ab9a84"]];
+  const [bs, dk, lt] = PAL[pal];
+  b.add(g, lam(`mtn${pal}_${snow}`, () => ({ map: tex(mountainHD(`${pal}_${snow}`, bs, dk, lt, snow), 3, 1) })));
+};
 /** ridge tent (ridge along local z), w wide, d deep, h high: two roof slopes + two gable ends */
 const tentGeo = (w: number, d: number, h: number) => {
   const a = [-w / 2, 0], t = [0, h], c = [w / 2, 0], z0 = -d / 2, z1 = d / 2, P: number[] = [], UVs: number[] = [];
@@ -163,7 +173,7 @@ export class World {
     barrel(b, o[0] + 4.6, -1.0); barrel(b, o[0] + 5.2, -0.7);
     for (let i = 0; i < 22; i++) {
       const a = -Math.PI * 0.98 + (i / 21) * Math.PI * 0.96, d = 110 + rnd(i, 1) * 260, hgt = 30 + rnd(i, 2) * (d > 250 ? 110 : 55), rad = 60 + rnd(i, 3) * 90;
-      b.add(new THREE.ConeGeometry(rad, hgt, 7).translate(o[0] + Math.cos(a) * d, hgt / 2, o[2] + Math.sin(a) * d), col(d > 250 ? ["#b9a6a0", "#c2aca0"][i % 2] : ["#c9a77a", "#b8936a", "#d4b48a"][i % 3]));
+      mountain(b, o[0] + Math.cos(a) * d, o[2] + Math.sin(a) * d, rad, hgt, i, d > 250 ? 2 : i % 2, d > 250 ? 0.28 : 0);
     }
   }
 
@@ -189,7 +199,7 @@ export class World {
     for (const [x, z] of [[4.5, -0.8], [4.9, -1.2], [-3.4, 0.5]]) barrel(b, o[0] + x, z);
     addTruck(b, mat4(o[0] + 9, 0, -5, 0.4), true);
     for (let i = 0; i < 18; i++) { const x = (rnd(i, 9) - 0.5) * 60, z = (rnd(i, 10) - 0.5) * 50; if (Math.abs(x) < 12 && Math.abs(z) < 8) continue; bush(b, o[0] + x, z, 0.3 + rnd(i, 11) * 0.4, "#8a9050"); }
-    for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.95 + (i / 13) * Math.PI * 0.9, d = 160 + rnd(i, 12) * 200, hh = 30 + rnd(i, 13) * 60; b.add(new THREE.ConeGeometry(70 + rnd(i, 14) * 80, hh, 7).translate(o[0] + Math.cos(a) * d, hh / 2, o[2] + Math.sin(a) * d), col(["#c9a77a", "#b8936a", "#d4b48a"][i % 3])); }
+    for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.95 + (i / 13) * Math.PI * 0.9, d = 160 + rnd(i, 12) * 200, hh = 30 + rnd(i, 13) * 60; const mx = Math.cos(a) * d, mz = Math.sin(a) * d, mr = 70 + rnd(i, 14) * 80; if (Math.hypot(mx - (TN[0] - o[0]), mz - TN[2]) < mr * 1.3 + 10) continue; mountain(b, o[0] + mx, o[2] + mz, mr, hh * 1.3, i + 3, d > 260 ? 2 : i % 2, d > 260 ? 0.25 : 0); }
     // washing line of khaki shirts
     for (const x of [-4, 3]) b.add(box(o[0] + x, 1.0, -3.5, 0.08, 2.0, 0.08), col("#5a4030"));
     b.add(box(o[0] - 0.5, 1.85, -3.5, 7, 0.02, 0.02), col("#e9e5da"));
@@ -206,7 +216,7 @@ export class World {
       inner.add(box(t[0] + x, 0.5, t[2] - 0.8, 0.5, 0.1, 0.3), col("#e9e2cf"));
     }
     for (const [x, z] of [[-2.7, 1.9], [2.6, -2.0], [2.7, 1.7]]) inner.add(box(t[0] + x, 0.25, t[2] + z, 0.5, 0.5, 0.5), lam("crateW", () => ({ map: crateHD() })));
-    this.lantern(V(t[0] + 0.0, 1.85, t[2] + 0.2));
+    this.lantern(V(t[0] - 2.7, 1.2, t[2] + 1.9));
     // ---- HU: corrugated tin shower hut, door on +z ----
     const hu = HU, tin = lam("tin", () => ({ map: tex(tinHD(), 1, 1), side: THREE.DoubleSide }));
     const W2 = 1.5, D2 = 1.6, H2 = 2.5;
@@ -280,10 +290,9 @@ export class World {
       b.add(new THREE.DodecahedronGeometry(r).scale(1, 0.7, 1).translate(o[0] + x, r * 0.3, o[2] + z), rock);
     }
     // the mountain (flat-topped) with the long ruined monastery on the summit
-    b.add(new THREE.CylinderGeometry(34, 140, 92, 18).translate(o[0] + 10, 46, o[2] - 190), col("#8a7a66"));
-    b.add(new THREE.ConeGeometry(160, 60, 16).translate(o[0] - 150, 30, o[2] - 230), col("#7d705e"));
-    b.add(new THREE.ConeGeometry(170, 70, 16).translate(o[0] + 180, 35, o[2] - 240), col("#857563"));
-    b.add(new THREE.ConeGeometry(260, 120, 16).translate(o[0] + 20, 60, o[2] - 420), col("#9a8e86"));
+    b.add(new THREE.CylinderGeometry(34, 140, 92, 28, 4).translate(o[0] + 10, 46, o[2] - 190), lam("cassMtn", () => ({ map: tex(mountainHD("cass", "#8a7a66", "#5e5244", "#a89880"), 4, 1) })));
+    mountain(b, o[0] - 150, o[2] - 230, 160, 75, 1, 3); mountain(b, o[0] + 180, o[2] - 240, 170, 85, 2, 3);
+    mountain(b, o[0] + 20, o[2] - 420, 260, 150, 3, 2, 0.3); mountain(b, o[0] - 260, o[2] - 400, 200, 130, 4, 2, 0.3); mountain(b, o[0] + 300, o[2] - 380, 220, 120, 5, 2, 0.28);
     const mon = lam("monastery", () => ({ map: tex(monasteryTex(), 4, 1) })), mon2 = lam("monastery2", () => ({ map: tex(monasteryTex(), 1, 1) }));
     b.add(boxGeo(P(-16, 91, -205), P(36, 103, -180)), mon);
     b.add(boxGeo(P(-12, 103, -200), P(-2, 109, -186)), mon2); b.add(boxGeo(P(14, 103, -202), P(22, 112, -184)), mon2); b.add(boxGeo(P(28, 103, -199), P(33, 106, -188)), mon2);

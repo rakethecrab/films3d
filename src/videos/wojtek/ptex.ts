@@ -108,14 +108,61 @@ export const monasteryTex = () => ctex("monastery", 1024, 512, (g, r) => {
 });
 /** outdoor ground with visible detail at 8 m tiles: broad tone patches, blotches, pebbles, tufts, tyre ruts */
 export const groundHD = (key: string, base: string, dark: string, light: string, tuft = "#8a8a4a", ruts = false) => ctex("ground" + key, 1024, 1024, (g, r) => {
+  const wrap = (f: (dx: number, dy: number) => void) => { for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) f(dx, dy); };
   g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? dark : light; g.globalAlpha = 0.18; const x = U(r, 0, 1024), y = U(r, 0, 1024), rx = U(r, 80, 260), ry = U(r, 50, 160);
-    for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, U(r, 0, 3), 0, 7); g.fill(); } }
-  g.globalAlpha = 0.45;
-  for (let i = 0; i < 500; i++) { g.fillStyle = jit(r, i % 3 ? base : dark, 0.12, 5, 0.12); g.beginPath(); g.ellipse(U(r, 0, 1024), U(r, 0, 1024), U(r, 6, 34), U(r, 3, 12), U(r, 0, 3), 0, 7); g.fill(); }
+  // broad tonal blotches
+  for (let i = 0; i < 30; i++) { g.fillStyle = i % 2 ? dark : light; g.globalAlpha = 0.28; const x = U(r, 0, 1024), y = U(r, 0, 1024), rx = U(r, 90, 280), ry = U(r, 50, 170), a = U(r, 0, 3);
+    wrap((dx, dy) => { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, 7); g.fill(); }); }
+  // distinct flat patches with a soft inked edge (like snow / sand patches in a painted background)
   g.globalAlpha = 1;
-  for (let i = 0; i < 220; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024), s = U(r, 3, 9); g.fillStyle = jit(r, dark, 0.15); g.beginPath(); g.ellipse(x, y + 2, s, s * 0.7, 0, 0, 7); g.fill(); g.fillStyle = jit(r, light, 0.1); g.beginPath(); g.ellipse(x - 1, y - 1, s * 0.8, s * 0.55, 0, 0, 7); g.fill(); }
-  g.strokeStyle = tuft; g.lineWidth = 3;
-  for (let i = 0; i < 60; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024); for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + U(r, -10, 10), y - U(r, 8, 20)); g.stroke(); } }
-  if (ruts) { g.fillStyle = dark; g.globalAlpha = 0.35; for (const y of [300, 360, 660, 720]) g.fillRect(0, y, 1024, 22); g.globalAlpha = 1; }
+  for (let i = 0; i < 9; i++) {
+    const cx = U(r, 0, 1024), cy = U(r, 0, 1024), R0 = U(r, 50, 120), n = 14, pts: [number, number][] = [];
+    for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, rr = R0 * U(r, 0.6, 1.15); pts.push([Math.cos(a) * rr * 1.6, Math.sin(a) * rr * 0.8]); }
+    const col = i % 3 === 0 ? dark : light;
+    wrap((dx, dy) => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo : g.moveTo).call(g, cx + dx + x, cy + dy + y)); g.closePath();
+      g.fillStyle = col; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 0.35; g.strokeStyle = "#3a2c20"; g.lineWidth = 3; g.stroke(); });
+  }
+  // cracks
+  g.globalAlpha = 0.4; g.strokeStyle = "#4a3828"; g.lineWidth = 2.5;
+  for (let i = 0; i < 26; i++) { let x = U(r, 0, 1024), y = U(r, 0, 1024); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += U(r, -40, 40); y += U(r, -20, 20); g.lineTo(x, y); } g.stroke(); }
+  // grain
+  g.globalAlpha = 0.5;
+  for (let i = 0; i < 700; i++) { g.fillStyle = jit(r, i % 3 ? base : dark, 0.14, 5, 0.12); g.beginPath(); g.ellipse(U(r, 0, 1024), U(r, 0, 1024), U(r, 5, 26), U(r, 2, 9), U(r, 0, 3), 0, 7); g.fill(); }
+  // inked pebbles
+  g.globalAlpha = 1;
+  for (let i = 0; i < 140; i++) { const x = U(r, 20, 1004), y = U(r, 20, 1004), s = U(r, 6, 18);
+    g.fillStyle = jit(r, dark, 0.15); g.beginPath(); g.ellipse(x, y, s, s * 0.65, 0, 0, 7); g.fill();
+    g.strokeStyle = "#2e2218"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = jit(r, light, 0.08); g.beginPath(); g.ellipse(x - s * 0.2, y - s * 0.2, s * 0.55, s * 0.3, 0, 0, 7); g.fill(); }
+  // grass tufts
+  g.strokeStyle = tuft; g.lineWidth = 4; g.lineCap = "round";
+  for (let i = 0; i < 70; i++) { const x = U(r, 20, 1004), y = U(r, 20, 1004); for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + U(r, -16, 16), y - U(r, 12, 30)); g.stroke(); } }
+  if (ruts) { g.fillStyle = dark; g.globalAlpha = 0.45; for (const y of [300, 360, 660, 720]) g.fillRect(0, y, 1024, 22); g.globalAlpha = 1; }
+});
+/** painted mountain side for cones (u wraps around, v = 0 foot .. 1 peak): ridge lines, strata, scrub, optional snow cap */
+export const mountainHD = (key: string, base: string, dark: string, light: string, snow = 0) => ctex("mtn" + key, 1024, 1024, (g, r) => {
+  const H = 1024, grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, light); grd.addColorStop(0.55, base); grd.addColorStop(1, dark);
+  g.fillStyle = grd; g.fillRect(0, 0, 1024, H);
+  // shaded faces between ridges
+  for (let k = 0; k < 4; k++) { const x0 = k * 256 + U(r, 40, 100); g.fillStyle = dark; g.globalAlpha = 0.35; g.beginPath(); g.moveTo(x0, 0);
+    let x = x0; for (let y = 0; y <= H; y += 64) { x += U(r, -10, 28); g.lineTo(x, y); } g.lineTo(x + U(r, 60, 140), H); g.lineTo(x0 + 70, 0); g.closePath(); g.fill(); }
+  // strata dashes
+  g.globalAlpha = 0.3; g.strokeStyle = dark; g.lineWidth = 5;
+  for (let i = 0; i < 90; i++) { const x = U(r, 0, 1024), y = U(r, 250, 1000), l = U(r, 20, 70); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + U(r, -6, 6)); g.stroke(); }
+  // ridge ink lines from the peak downwards
+  g.globalAlpha = 0.65; g.strokeStyle = "#3a2e28"; g.lineWidth = 6; g.lineCap = "round";
+  for (let k = 0; k < 8; k++) { let x = k * 128 + U(r, 0, 60), y = 0; g.beginPath(); g.moveTo(x, y); const end = U(r, 380, 900);
+    while (y < end) { y += U(r, 40, 80); x += U(r, -30, 30); g.lineTo(x, y); } g.stroke(); }
+  // scrub dots on the lower slopes
+  g.globalAlpha = 0.8;
+  for (let i = 0; i < 160; i++) { const x = U(r, 0, 1024), y = U(r, 620, 1010), s = U(r, 5, 13); g.fillStyle = jit(r, "#6e7040", 0.15); g.beginPath(); g.ellipse(x, y, s * 1.4, s, 0, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  if (snow > 0) { // jagged cap with an ink edge and blue shade streaks
+    const sy = H * snow; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, sy);
+    for (let x = 0; x <= 1024; x += 32) g.lineTo(x, sy + U(r, -0.35, 0.45) * sy * (x % 64 ? 0.6 : 1.2));
+    g.lineTo(1024, 0); g.closePath(); g.fillStyle = "#f3f3f0"; g.fill(); g.strokeStyle = "#3a2e28"; g.lineWidth = 5; g.globalAlpha = 0.7; g.stroke();
+    g.globalAlpha = 0.45; g.strokeStyle = "#a9b6cc"; g.lineWidth = 16;
+    for (let k = 0; k < 10; k++) { const x = U(r, 0, 1024); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + U(r, -40, 40), sy * U(r, 0.6, 1.1)); g.stroke(); }
+    g.globalAlpha = 1;
+  }
 });

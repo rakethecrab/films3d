@@ -130,17 +130,17 @@ export const camAt = (id: number, f: number): Cam => {
     ], t);
     case 2: return P(id, t, d(-0.6, 1.7, -2.4), d(-0.6, 1.5, 1.2), 44, -2, 0.12); // sheepish bear + the NO ANIMALS sign
     case 3: return keyed([ // wide: the truck convoy in the dust, crane down
-      { t: t0, pos: r(-4, 5.5, 14), look: r(1, 1.5, -2), fov: 48, roll: 2 },
-      { t: t0 + 0.05, dur: 2.4, pos: r(-1.5, 2.4, 8.5), look: r(0.4, 1.2, 0), fov: 46, roll: -1 },
+      { t: t0, pos: r(-3, 4.0, 10), look: r(0.6, 1.4, -1.5), fov: 44, roll: 2 },
+      { t: t0 + 0.05, dur: 2.4, pos: r(-0.8, 1.6, 5.0), look: r(0.2, 1.2, 0), fov: 40, roll: -1 },
     ], t);
-    case 4: return P(id, t, r(0.3, 1.5, 4.6), r(0.1, 1.15, 0), 44, 2, 0.14); // the cub handed over
+    case 4: return P(id, t, r(0.3, 1.4, 3.6), r(0.1, 1.2, 0), 40, 2, 0.14); // the cub handed over
     case 5: return P(id, t, n(0.55, 0.9, 1.55), n(0.02, 0.62, 0.3), 42, -2, 0.12); // vodka-bottle milk
     case 6: return keyed([ // top-down drift over the cots at night, ending on the cub
       { t: t0, pos: n(-1.6, 4.2, 0.6), look: n(-1.2, 0, 0.3), fov: 52, roll: 0 },
       { t: t0 + 0.05, dur: 1.4, pos: n(0.5, 3.6, 0.5), look: n(0.6, 0, 0.2), fov: 50, roll: 0 },
     ], t);
-    case 7: return P(id, t, c(0.6, 1.4, 5.6), c(0, 0.8, 0), 44, -3, 0.1); // wrestling in the sand
-    case 8: return P(id, t, c(2.6, 1.5, 4.4), c(3.2, 1.05, 0.2), 42, 2, 0.12); // the beer
+    case 7: return P(id, t, c(0.4, 1.2, 3.7), c(0, 0.85, 0), 40, -3, 0.1); // wrestling in the sand
+    case 8: return P(id, t, c(2.8, 1.35, 3.2), c(3.2, 1.05, 0.2), 40, 2, 0.12); // the beer
     case 9: return P(id, t, h(1.9, 0.55, 6.6), h(0.1, 1.2, 1.6), 48, -3, 0.14); // spy creeps to the hut, low from behind a crate
     case 10: return keyed([ // inside, from the back corner: the bear in the tub (left) and the spy in the doorway; snap zoom on his eyes
       { t: t0, pos: h(1.0, 1.5, -1.1), look: h(-0.15, 1.2, 1.4), fov: 52, roll: 2 },
@@ -170,19 +170,19 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0, pos: d(2.3, 1.2, -5.6), look: d(2.6, 1.3, -3.6), fov: 46, roll: -2 },
       { t: W(138) - 0.1, dur: 1.4, pos: d(2.1, 1.0, -6.2), look: d(2.5, 2.4, -3.6), fov: 50, roll: 2 },
     ], t);
-    case 23: return P(id, t, s(-5, 2.6, 24), s(4, 34, -190), 46, 2, 0.08); // wide: Monte Cassino, the monastery in smoke
-    case 24: return P(id, t, s(-3, 1.6, 10), s(2, 1.0, -2), 44, -2, 0.1); // soldiers in a line under the shells
-    case 25: return P(id, t, s(3.4, 1.55, 4.4), s(1.6, 1.0, -0.6), 46, 2, 0.1); // hauling crates off the truck
-    case 26: return P(id, t, s(-3.4, 1.9, 3.4), s(-1.6, 1.6, -0.6), 44, -2, 0.12); // the bear watches, head tilting
+    case 23: return P(id, t, s(-3, 2.2, 16), s(2, 20, -190), 54, 2, 0.012); // wide: Monte Cassino, the monastery in smoke
+    case 24: return P(id, t, s(-2.2, 1.4, 6.6), s(1.6, 1.1, -2), 40, -2, 0.1); // soldiers in a line under the shells
+    case 25: return P(id, t, s(3.0, 1.5, 3.5), s(1.6, 1.0, -0.6), 42, 2, 0.1); // hauling crates off the truck
+    case 26: return P(id, t, s(-2.9, 1.8, 2.6), s(-1.6, 1.5, -0.6), 42, -2, 0.12); // the bear watches, head tilting
     case 27: return keyed([ // low-angle hero shot as he lifts the crate
       { t: t0, pos: s(-1.4, 0.6, 2.3), look: s(-1.6, 1.8, -0.5), fov: 50, roll: 3 },
       { t: t0 + 0.05, dur: 1.8, pos: s(-1.2, 0.55, 2.0), look: s(-1.6, 2.0, -0.5), fov: 48, roll: -2 },
     ], t);
     case 28: return keyed([ // fixed wide time-lapse, quick push at sunset
-      { t: t0, pos: s(2.0, 3.0, 13), look: s(0.4, 1.0, -1), fov: 52, roll: 0 },
+      { t: t0, pos: s(2.2, 2.0, 8.5), look: s(1.0, 1.0, -0.8), fov: 46, roll: 0 },
       { t: ts(29) - 0.9, dur: 0.8, ease: easeOut, pos: s(2.6, 1.9, 5.0), look: s(2.2, 1.3, 0), fov: 46, roll: 2 },
     ], t);
-    case 29: return P(id, t, c(1.2, 1.8, 3.4), c(0.1, 1.55, 0), 42, -2, 0.12); // corporal's stripes on the armband
+    case 29: return P(id, t, c(1.0, 1.7, 2.7), c(0.1, 1.5, 0), 40, -2, 0.12); // corporal's stripes on the armband
     case 30: return P(id, t, at(BG, 0, 1.6, 3.2), at(BG, 0, 1.6, 0), 40, 0, 0.12); // the badge
     case 31: return keyed([ // the zoo in mist, slow drift along the fence
       { t: t0, pos: z_(-4.5, 1.7, 3.6), look: z_(-0.5, 0.8, -3.6), fov: 46, roll: 0 },
