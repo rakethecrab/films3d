@@ -1,0 +1,119 @@
+{
+ "positive_global_styles": [
+  "orchestral cartoon score",
+  "whimsical documentary",
+  "1940s flavour",
+  "instrumental"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "singing",
+  "lyrics",
+  "edm"
+ ],
+ "sections": [
+  {
+   "section_name": "hook",
+   "positive_local_styles": [
+    "playful pizzicato strings plucks",
+    "light glockenspiel",
+    "bouncy",
+    "major key"
+   ],
+   "negative_local_styles": [
+    "drums",
+    "vocals"
+   ],
+   "duration_ms": 5140,
+   "lines": []
+  },
+  {
+   "section_name": "cub",
+   "positive_local_styles": [
+    "playful pizzicato",
+    "cheeky clarinet melody",
+    "light percussion",
+    "warm and cute"
+   ],
+   "negative_local_styles": [
+    "heavy drums",
+    "vocals"
+   ],
+   "duration_ms": 11460,
+   "lines": []
+  },
+  {
+   "section_name": "spy",
+   "positive_local_styles": [
+    "cheeky sneaky pizzicato",
+    "comic bassoon",
+    "tiptoe staccato",
+    "mischievous"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 8340,
+   "lines": []
+  },
+  {
+   "section_name": "orders",
+   "positive_local_styles": [
+    "low tension strings",
+    "ticking pulse",
+    "light comedic woodwind beats",
+    "building suspense, playful"
+   ],
+   "negative_local_styles": [
+    "vocals",
+    "heavy rock"
+   ],
+   "duration_ms": 17100,
+   "lines": []
+  },
+  {
+   "section_name": "cassino",
+   "positive_local_styles": [
+    "orchestral swell",
+    "heroic brass",
+    "timpani",
+    "rising strings",
+    "cinematic"
+   ],
+   "negative_local_styles": [
+    "vocals",
+    "electronic"
+   ],
+   "duration_ms": 10360,
+   "lines": []
+  },
+  {
+   "section_name": "corporal",
+   "positive_local_styles": [
+    "proud military brass theme",
+    "warm strings",
+    "then softening to gentle piano and strings",
+    "tender"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 12500,
+   "lines": []
+  },
+  {
+   "section_name": "bronze",
+   "positive_local_styles": [
+    "warm full orchestra",
+    "resolving on one final warm major chord",
+    "gentle"
+   ],
+   "negative_local_styles": [
+    "vocals",
+    "drums"
+   ],
+   "duration_ms": 4167,
+   "lines": []
+  }
+ ]
+}
