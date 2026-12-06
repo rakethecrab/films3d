@@ -34,3 +34,13 @@ and register the new composition in `src/Root.tsx`. The story in story.ts / worl
 - Master with `MASTER_AF`: -14 LUFS, LRA 3, true peak -2 dBTP.
 
 ## 6. Script and captions: the user writes these.
+
+## 7. Backgrounds and detailing (user notes from Wojtek, apply to every film)
+- No empty space: zoom in or change the angle until the frame is filled. Every shot needs one clear central figure; recompose any shot that lacks one.
+- Texture everything: painted mountains (`mountainHD`: shaded faces, strata, ink ridges, scrub, snow caps), never flat cones.
+- Ground is never one repeating tile: `groundHD` at tile 7 with repeat 1 (UVs already tile; don't double-repeat), soft `macro` overlays, plus `clutter` (pebbles, tufts, rocks) and props (sandbags, crates, kit) to break it up.
+- Skies are always detailed: painted cloud streaks (`streakHD`) placed around the camera, sun disc by day, moon and stars at night. Interiors get detailed walls instead.
+- Characters must pop from the background: strong card side-shading (`cardshade.ts` GRAD_K 9, GRAD_KB 3.4, head cap 0.55).
+- Check props near characters: nothing intersecting (bear in a table, tables overlapping), no stray specks on characters.
+- Cameras stay inside interior walls; keep the camera low enough (the user often asks to pull it down).
+- Always send a contact sheet before a full render; change shots without re-rendering everything (`scripts/shots.py`).
