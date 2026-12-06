@@ -27,7 +27,7 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { TOTAL, SHOTS, layersAt, dofAt, WS, FPS, darkAt, dreamAt } from "./story";
 
-export const WOJTEK_FRAMES = TOTAL;
+export const VIRGINIA_FRAMES = TOTAL;
 
 /** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
 type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
@@ -111,10 +111,10 @@ const KEY = new Set<number>();
 (() => {
   const n = (i: number) => (WS[i]?.w ?? "").toLowerCase().replace(/[^a-z']/g, "");
   WS.forEach((_, i) => {
-    if (["bear", "bear's", "corporal", "bronze"].includes(n(i))) KEY.add(i);
-    if (n(i) === "no" && n(i + 1) === "animals") { KEY.add(i); KEY.add(i + 1); }
-    if (n(i) === "private" && n(i + 1) === "wojtek") { KEY.add(i); KEY.add(i + 1); }
-    if (n(i) === "all" && n(i + 1) === "day") { KEY.add(i); KEY.add(i + 1); }
+    if (["wood", "cuthbert", "eliminated", "goats", "medal"].includes(n(i))) KEY.add(i);
+    if (n(i) === "limping" && n(i + 1) === "lady") { KEY.add(i); KEY.add(i + 1); }
+    if (n(i) === "on" && n(i + 1) === "foot") { KEY.add(i); KEY.add(i + 1); }
+    if (n(i) === "only" && n(i + 1) === "civilian") KEY.add(i);
   });
 })();
 const GROUPS: number[][] = (() => {
@@ -141,12 +141,12 @@ const Caption: React.FC = () => {
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", top: "61%" }}>
       <div style={{ fontFamily: "WojCap", fontSize: 84, lineHeight: 1.08, color: "#ffffff", WebkitTextStroke: "10px #000000", paintOrder: "stroke fill", textAlign: "center",
         letterSpacing: 1, width: "88%", transform: `scale(${pop})`, textShadow: "0 5px 0 rgba(0,0,0,0.55)" }}>
-        {G.map((i, k) => <span key={i} style={{ color: KEY.has(i) ? "#FFD25A" : "#ffffff" }}>{(k ? " " : "") + WS[i].w.replace(/[,:;]$/, "").toUpperCase()}</span>)}
+        {G.map((i, k) => <span key={i} style={{ color: KEY.has(i) ? "#E0A526" : "#ffffff" }}>{(k ? " " : "") + WS[i].w.replace(/[,:;]$/, "").toUpperCase()}</span>)}
       </div>
     </AbsoluteFill>
   );
 };
-const fontFace = `@font-face { font-family: "WojCap"; src: url("${staticFile("wojtek/Inter-ExtraBold.otf")}") format("opentype"); font-weight: 800 900; }`;
+const fontFace = `@font-face { font-family: "WojCap"; src: url("${staticFile("virginia/Inter-ExtraBold.otf")}") format("opentype"); font-weight: 800 900; }`;
 const useFont = () => {
   const [h] = useState(() => delayRender("caption font"));
   const [ready, setReady] = useState(false);
@@ -185,7 +185,7 @@ const Subscribe: React.FC = () => {
   );
 };
 
-export const WojtekShort: React.FC = () => {
+export const VirginiaShort: React.FC = () => {
   const f = useCurrentFrame();
   const ready = useFont();
   const dark = darkAt(f);
@@ -194,14 +194,14 @@ export const WojtekShort: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#05080c" }}>
       <style>{fontFace}</style>
-      <AbsoluteFill style={dr.tint > 0 ? { filter: `saturate(${(1 - 0.5 * dr.tint).toFixed(3)})`, transform: dr.wob ? `translateX(${dr.wob}px) skewX(${dr.wob * 0.3}deg)` : undefined } : undefined}>
+      <AbsoluteFill style={dr.tint > 0 ? { filter: `sepia(${(0.75 * dr.tint).toFixed(3)}) saturate(${(1 - 0.2 * dr.tint).toFixed(3)})`, transform: dr.wob ? `translateX(${dr.wob}px) skewX(${dr.wob * 0.3}deg)` : undefined } : undefined}>
         {ready && layersAt(f).map((l) => <ShotView key={l.id % 2 ? "odd" : "even"} id={l.id} alpha={l.alpha} x={l.x} blur={l.blur} />)}
-        {dr.tint > 0 && <AbsoluteFill style={{ background: "#6f93c8", opacity: 0.28 * dr.tint, mixBlendMode: "multiply" }} />}
+        {dr.tint > 0 && <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(60,40,20,0.55) 100%)", opacity: dr.tint }} />}
       </AbsoluteFill>
       {dark > 0 && <AbsoluteFill style={{ background: "#020203", opacity: dark }} />}
       {caps && <Caption />}
       <Subscribe />
-      <Audio src={staticFile("wojtek/mix.wav")} />
+      <Audio src={staticFile("virginia/mix.wav")} />
     </AbsoluteFill>
   );
 };

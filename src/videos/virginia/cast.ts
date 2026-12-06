@@ -1,9 +1,8 @@
-// The Wojtek cast as lit flat sprites in the 3D world (canvas pool, lit billboard Actors, unlit Fx cards, contact
+// The Virginia Hall cast as lit flat sprites in the 3D world (canvas pool, lit billboard Actors, unlit Fx cards, contact
 // shadows: the bridge cast.ts machinery), plus stage(id, t): who stands where in each shot, what they do and when.
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, SideOpts, Prop, INK, SKINS, fxPuff, fxContact, fxShadow, fxSweat, fxSplash, fxBurst, fxZ, mix } from "./toon";
-import { FPS, V3, W, SHOTS, smooth, clamp01, lerp, easeOut, at, DK, RD, CP, TN, HU, CM, CS, ZO, PK, BG, SHIP, lapse, shipOff } from "./story";
-import { bearFront, BearOpts, crate, vodkaBottle } from "./bear";
+import { FPS, V3, W, SHOTS, smooth, clamp01, lerp, easeOut, at, LY, MK, PY, FM, BC, FO, OF, TR, GS, CF, RM, MH, LD, FR, VD, vLyon, vMarket, convoy, sa, sb } from "./story";
 import type { LightName } from "./lights";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
@@ -190,7 +189,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 /** ground shadow under a standing / sitting card (review rounds 2-4), multiply, blue-violet: a TIGHT contact pool right under
  *  the feet (~.5 on screen at the core) so nobody floats, plus by day (cards cast no real shadow) a lighter soft tail
  *  stretched AWAY from the sun, length ~1.6 m / tan(sun elevation), capped. Golden: world.ts casts real card shadows. */
-const CONTACT: Record<LightName, [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], tent: [0.3, 0.27, 0.33], night: [0.25, 0.25, 0.4], morning: [0.28, 0.26, 0.33], dream: [0.3, 0.33, 0.45], smoke: [0.3, 0.27, 0.33], badge: [0.3, 0.3, 0.3], zoo: [0.35, 0.36, 0.42], zoosun: [0.3, 0.29, 0.36], sunset: [0.3, 0.22, 0.33] };
+const CONTACT: Record<LightName, [number, number, number]> = { day: [0.2, 0.21, 0.33], night: [0.25, 0.25, 0.4], sepia: [0.35, 0.3, 0.25], lamp: [0.28, 0.24, 0.24], harsh: [0.25, 0.28, 0.3], candle: [0.28, 0.24, 0.24], snow: [0.35, 0.42, 0.6], dusk: [0.3, 0.32, 0.5], radio: [0.25, 0.3, 0.3], sunrise: [0.3, 0.26, 0.4], morning: [0.28, 0.27, 0.33], barn: [0.3, 0.26, 0.24], dusty: [0.3, 0.27, 0.27], spot: [0.15, 0.15, 0.2] };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
@@ -209,19 +208,29 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 };
 
 // =====================================================================================================================
-// Wojtek cast: the bear (bear.ts), the Keeper, Polish soldiers, the boy, the spy, the British officer, the old veteran
+// Virginia Hall cast: Virginia (four looks), the State Dept official, the Gestapo officer, London, pilots, helpers, goats
 // =====================================================================================================================
 export type Stage = { places: Place[]; fx: FxPlace[] };
-export const KEEPER: Outfit = { jacket: "#C2A878", pants: "#9c875a", boots: "#3a2a1e", hat: "sidecap", cap: "#B89B66", patch: true, scarf: true, moustache: "#3a2a1e", build: "stout", buttons: "#8a7448" };
-const SOLD = ["#b5a06e", "#c7ae80", "#a99566", "#bba574"];
-export const soldierW = (v: number): Outfit => ({ jacket: SOLD[v % 4], pants: "#8f7d55", boots: "#3a2a1e", hat: "sidecap", cap: v % 2 ? "#a8915e" : "#B89B66", patch: true,
-  moustache: v % 3 === 1 ? "#3a2a1e" : undefined, skin: v % 4 === 3 ? SKINS[2] : undefined, buttons: "#8a7448", build: v % 5 === 4 ? "stout" : "adult" });
-export const BOY: Outfit = { jacket: "#EDE3D0", pants: "#d9cdb4", boots: "#6a4a30", hat: "hair", hair: "#1d1b1f", sash: "#3E4E7A", build: "kid", pockets: false };
-export const SPY: Outfit = { jacket: "#3A3A40", pants: "#2c2c30", boots: "#1e1e22", hat: "flatcap", cap: "#4a4a52", pockets: false, buttons: "#1e1e22" };
-export const SPY_BARE: Outfit = { ...SPY, hat: "hair", hair: "#2a2420" };
-export const BRIT: Outfit = { jacket: "#8B7B4E", pants: "#6e6140", boots: "#2a1e16", hat: "peaked", cap: "#8B7B4E", moustache: "#3a2a1e", belt: "#5a4a2e", buttons: "#e8c45a" };
-export const VET: Outfit = { jacket: "#5C4632", pants: "#4a3a2a", boots: "#2a1e16", hat: "flatcap", cap: "#8c8c8c", moustache: "#c4c4c4", brows: "#9a9a9a", age: "old", build: "stout", pockets: false };
-export const BRONZE: Outfit = { jacket: "#8a5a2a", pants: "#7a4e24", boots: "#5a3a1c", hat: "sidecap", cap: "#8a5a2a", skin: "#a8743a", brows: "#5a3a1c", buttons: "#6a4420", pockets: true };
+const MUSTARD = "#E0A526";
+export const VIRG: Outfit = { jacket: "#C19A6B", dress: "#C19A6B", pants: "#4A3426", boots: "#5a3a22", hat: "bob", hair: "#6B3E26", scarfCol: MUSTARD, woodLeg: true, coatBelt: "#8a6a44", pockets: false, brows: "#2a1a12" };
+export const VIRG_SUIT: Outfit = { ...VIRG, jacket: "#2D3A5A", dress: "#2D3A5A", coatBelt: undefined };
+export const VIRG_SNOW: Outfit = { ...VIRG, jacket: "#3E5641", dress: "#3E5641", hat: "cap", cap: "#7a5236", coatBelt: "#2e3e30" };
+export const VIRG_GREY: Outfit = { ...VIRG, hair: "#A8A8A8" };
+export const VIRG_OLD: Outfit = { jacket: "#1c1c1e", dress: "#6B5440", pants: "#8a8a8a", boots: "#1c1c1e", hat: "hair", hair: "#5B7DA6", age: "old", woodLeg: true, pockets: false, brows: "#7a7a7a" };
+export const OFFICIAL: Outfit = { jacket: "#2F3238", pants: "#2F3238", boots: "#1c1c1e", hat: "hair", hair: "#3a3430", moustache: "#2a2420", pockets: false, buttons: "#1c1c1e", build: "stout" };
+export const GESTAPO: Outfit = { jacket: "#1C1C1E", pants: "#1C1C1E", boots: "#111113", hat: "peaked", cap: "#3a3c40", belt: "#0e0e10", buttons: "#3a3a3e", pockets: false };
+export const OPERATOR: Outfit = { jacket: "#8B7B4E", pants: "#6e6140", boots: "#2a1e16", hat: "hair", hair: "#1d1b1f", pockets: true, buttons: "#6a5a3a" };
+export const LOFFICER: Outfit = { jacket: "#8B7B4E", pants: "#6e6140", boots: "#2a1e16", hat: "peaked", cap: "#8B7B4E", moustache: "#3a2a1e", belt: "#5a4a2e", buttons: "#e8c45a", build: "stout" };
+export const PILOT: Outfit = { jacket: "#6B4A2E", pants: "#4a3a2a", boots: "#2a1e16", hat: "hair", hair: "#c9a060", scarfCol: "#f4f1ea", pockets: false };
+const HELP = ["#4a5a6a", "#6a5a3a", "#3a4a3a"];
+export const helper = (v: number): Outfit => ({ jacket: HELP[v % 3], pants: "#3a3430", boots: "#2a1e16", hat: "flatcap", cap: v % 2 ? "#1c1c1e" : "#3a2a3a", pockets: v % 2 === 0, moustache: v === 1 ? "#3a2a1e" : undefined });
+export const GUIDE: Outfit = { jacket: "#9a8a6a", pants: "#4a3a2a", boots: "#2a1e16", hat: "flatcap", cap: "#1c1c1e", moustache: "#2a1e16", pockets: false, build: "stout" };
+export const SAILOR: Outfit = { jacket: "#2a3450", pants: "#2a3450", boots: "#1c1c1e", hat: "flatcap", cap: "#1c1c1e", pockets: false };
+const TOWN = [["#7a5a8a", "#3b3f52"], ["#b4583a", "#4a3a2a"], ["#5a7a9a", "#3a3430"], ["#9a8a3a", "#5a4a3a"], ["#4a6a5a", "#2a2a30"], ["#a87a5a", "#4a4440"]];
+export const town = (v: number): Outfit => v % 2
+  ? { jacket: TOWN[v % 6][0], dress: TOWN[(v + 2) % 6][0], pants: "#3a3430", boots: "#3a2418", hat: "bob", hair: ["#3a2418", "#8a5a2a", "#1d1b1f"][v % 3], pockets: false }
+  : { jacket: TOWN[v % 6][0], pants: TOWN[v % 6][1], boots: "#2a1e16", hat: v % 4 ? "flatcap" : "hair", cap: "#4a4440", hair: "#3a2418", moustache: v % 3 ? undefined : "#3a2a1e" };
+const VEND: Outfit = { jacket: "#e9e2d4", pants: "#4a4440", boots: "#2a1e16", hat: "flatcap", cap: "#5a4a3a", moustache: "#3a2a1e", build: "stout", pockets: false, sash: "#A23B32" };
 
 type ExprT = Expr | [number, Expr][];
 type Spec = {
@@ -247,21 +256,6 @@ const place = (out: Stage, cam: CamInfo, s: Spec, t: number) => {
   out.places.push(pl);
   if (!s.noBlob) blob(out, s.at[0], s.at[1], s.at[2], s.scale ?? 1);
 };
-type BearExprT = NonNullable<BearOpts["expr"]>;
-type BSpec = Omit<BearOpts, "expr"> & { at: V3; scale?: number; expr?: BearExprT | [number, BearExprT][]; noBlob?: boolean; pitch?: number; yaw?: number; i?: number };
-const placeBear = (out: Stage, cam: CamInfo, s: BSpec, t: number) => {
-  const { at: p, scale = 1.3, noBlob, pitch, yaw, i = 7, ...o } = s;
-  const expr = exprOf(s.expr, t, "happy" as BearExprT);
-  const blink = o.blink ?? (o.bronze ? 0 : lidAt(t, i, swapsOf(s.expr)));
-  const d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.2 * scale, p[2])) / scale;
-  const [w, h, k] = tier(d * (o.cub ? 1.6 : 1));
-  const light = light2D(cam, false);
-  const bo: BearOpts = { ...o, expr, blink, light };
-  const pl: Place = { key: `BEAR|${fkey(bo)}`, x: p[0], y: p[1], z: p[2], scale, size: [w, h, k], draw: (pen) => bearFront(pen, bo) };
-  if (pitch !== undefined) { pl.pitch = pitch; pl.yaw = yaw ?? 0; }
-  out.places.push(pl);
-  if (!noBlob) blob(out, p[0], p[1], p[2], scale * (o.cub ? 0.8 : 1.5));
-};
 const fx = (out: Stage, t: number, t0: number, life: number, key: string, cw: number, ch: number, draw: (p: Pen, u: number) => void, p: V3, w: number, h: number, steps = 12, soft = false) => {
   if (t < t0 - LEAD || t > t0 + life) return;
   const u = Math.round(clamp01((t - t0 + LEAD) / life) * steps) / steps;
@@ -276,340 +270,212 @@ const text = (p: Pen, s: string, x: number, y: number, px: number, col = "#1c161
   const g = p.g; g.save(); g.font = FONT(px, wt); g.fillStyle = col; g.textAlign = align; g.textBaseline = "middle"; g.fillText(s, x, y); g.restore();
 };
 const rad2 = (d: number) => (d * Math.PI) / 180;
-/** white-gloved MP hand, palm out, arm coming in from the right (400 x 400) */
-const fxStopHand = (p: Pen) => {
-  p.poly([[400, 250], [255, 236], [250, 330], [400, 340]], "#8B7B4E", 9);
-  p.band([[262, 232], [256, 334]], "#a8975e", 18, 3);
-  for (let k = 0; k < 4; k++) { const x = 140 + k * 36; p.poly([[x - 15, 220], [x - 15, 92 + Math.abs(k - 1.5) * 16], [x + 15, 92 + Math.abs(k - 1.5) * 16], [x + 15, 220]], "#ffffff", 9); p.ell(x, 92 + Math.abs(k - 1.5) * 16, 15, 14, "#ffffff", 9, 180, 360); }
-  p.poly([[110, 290], [100, 210], [105, 196], [125, 200], [140, 240]], "#ffffff", 9);
-  p.ell(185, 255, 88, 72, "#ffffff", 9);
-  p.ell(185, 255, 86, 70, "#ffffff", 0);
-  for (let k = 0; k < 3; k++) p.stroke([[158 + k * 36, 200], [158 + k * 36, 226]], 4, "#c9c4b8");
-};
-/** the spy's flat cap flying off (200 x 120) */
-const fxCap = (p: Pen) => { p.ell(100, 70, 86, 38, "#4a4a52", 8); p.ell(112, 86, 60, 12, "#33333a", 6, 0, 180); };
-/** grey smoke billow (400 x 400) */
-const fxSmoke = (p: Pen, t: number, c = "70,68,74") => {
-  for (let i = 0; i < 7; i++) {
-    const a = rad2(200 + i * 25), d = 50 + 120 * t, r = (60 + 15 * (i % 3)) * (0.8 + 0.6 * t);
-    p.ell(200 + d * Math.cos(a), 260 + d * Math.sin(a) * 0.9 - 80 * t, r, r * 0.85, `rgba(${c},${(0.8 * (1 - t * 0.7)).toFixed(3)})`, 0);
-  }
-};
-/** sand / dust puff (300 x 300) */
-const fxDust = (p: Pen, t: number) => {
-  for (let i = 0; i < 8; i++) {
-    const a = rad2(150 + i * 30), d = 30 + 110 * t, r = (40 + 18 * (i % 3)) * (0.7 + 0.7 * t);
-    p.ell(150 + d * Math.cos(a) * 1.2, 200 + d * Math.sin(a) * 0.5 - 40 * t, r, r * 0.8, `rgba(226,204,160,${(0.9 * (1 - t)).toFixed(3)})`, 0);
-  }
-};
-/** shower water from the bucket (256 x 512) */
-const fxShower = (p: Pen, t: number) => {
-  for (let k = 0; k < 9; k++) { const x = 40 + k * 22, y = ((t * 900 + k * 97) % 520) - 80; p.stroke([[x, y], [x - 4, y + 70]], 7, "rgba(170,220,255,0.85)"); }
-  for (let k = 0; k < 6; k++) p.ell(30 + k * 40, 490, 16, 9, "rgba(220,242,255,0.8)", 0);
-};
-/** steam wisps (400 x 400) */
-const fxSteamW = (p: Pen, t: number) => {
-  for (let i = 0; i < 6; i++) { const x = 60 + i * 55 + 20 * Math.sin(t * 6 + i), y = 330 - ((t * 200 + i * 60) % 300), r = 22 + (i % 3) * 8, a = 0.22 * Math.sin(Math.PI * (330 - y) / 300); p.ell(x, y, r, r * 0.8, `rgba(245,245,250,${Math.max(0, a).toFixed(3)})`, 0); }
-};
-/** soap bubble pop (120 x 120) */
-const fxPop = (p: Pen, t: number) => { for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, r0 = 20 + 30 * t; p.stroke([[60 + Math.cos(a) * r0, 60 + Math.sin(a) * r0], [60 + Math.cos(a) * (r0 + 14), 60 + Math.sin(a) * (r0 + 14)]], 6); } };
-/** the orders (600 x 420) */
-const fxOrders = (p: Pen) => {
-  p.poly([[10, 10], [590, 14], [586, 410], [14, 406]], "#f6f1e2", 6);
-  text(p, "ORDERS:", 300, 110, 92); text(p, "EMBARK FOR ITALY", 300, 230, 62);
-  for (let k = 0; k < 3; k++) p.stroke([[80, 300 + k * 30], [520 - k * 60, 300 + k * 30]], 6, "#9a917e");
-  p.ell(480, 360, 44, 30, null, 5); text(p, "HQ", 480, 360, 30, "#7a2b24");
-};
-/** the form in the typewriter, n = characters shown (512 x 384) */
-const fxTyped = (p: Pen, n: number) => {
-  p.poly([[0, 0], [512, 0], [512, 384], [0, 384]], "#f6f1e2", 0);
-  for (let k = 0; k < 6; k++) p.stroke([[30, 60 + k * 52], [482, 60 + k * 52]], 2, "#cfc6b0");
-  text(p, "RANK:", 40, 92, 38, "#6a6458", "left", 700); text(p, "SERIAL No.", 40, 196, 38, "#6a6458", "left", 700);
-  const a = "PRIVATE", b = "22";
-  text(p, a.slice(0, Math.min(a.length, n)), 190, 92, 48, "#1c1612", "left");
-  if (n > a.length) text(p, b.slice(0, n - a.length), 290, 196, 64, "#1c1612", "left");
-};
-/** the paybook (512 x 360), stamped or not */
-const fxPaybook = (p: Pen, stamped: boolean) => {
-  p.poly([[10, 10], [502, 10], [502, 350], [10, 350]], "#a5774a", 8);
-  p.stroke([[40, 10], [40, 350]], 5, "#7d5733");
-  text(p, "PAYBOOK", 270, 110, 80, "#2a1c10"); text(p, "PTE. WOJTEK", 270, 210, 56, "#2a1c10");
-  if (stamped) { const g = p.g; g.save(); g.translate(300, 285); g.rotate(-0.12); g.strokeStyle = "#c4202c"; g.lineWidth = 8; g.strokeRect(-150, -38, 300, 76); text(p, "APPROVED", 0, 2, 54, "#c4202c"); g.restore(); }
-};
-/** rubber stamp (200 x 260) */
 const fxStampTool = (p: Pen) => { p.ell(100, 50, 40, 40, "#8a5a34", 7); p.poly([[85, 80], [115, 80], [118, 190], [82, 190]], "#8a5a34", 7); p.poly([[30, 190], [170, 190], [170, 240], [30, 240]], "#3a3a3a", 7); p.poly([[34, 236], [166, 236], [166, 252], [34, 252]], "#c4202c", 4); };
 /** the officer's list, k ticks so far, circle on the last line (512 x 640) */
-const NAMES = ["KOWALSKI", "NOWAK", "WÓJCIK", "KAMIŃSKI", "ZIELIŃSKI", "MAZUR", "PTE. WOJTEK"];
-const fxList = (p: Pen, k: number, circle: number) => {
-  p.poly([[10, 10], [502, 10], [502, 630], [10, 630]], "#8a6a44", 10);
-  p.poly([[40, 60], [472, 60], [472, 610], [40, 610]], "#f6f1e2", 4);
-  p.poly([[190, 20], [322, 20], [322, 70], [190, 70]], "#b9bcc2", 6);
-  NAMES.forEach((n, i) => {
-    const y = 120 + i * 70;
-    text(p, n, 70, y, i === 6 ? 46 : 40, "#2a2620", "left", i === 6 ? 900 : 700);
-    p.poly([[400, y - 22], [444, y - 22], [444, y + 22], [400, y + 22]], null, 4);
-    if (i < k) p.stroke([[404, y], [418, y + 16], [446, y - 26]], 9, "#1c3f8a");
-  });
-  if (circle > 0) { const pts: [number, number][] = []; for (let i = 0; i <= 40 * circle; i++) { const a = -2.6 + (i / 40) * Math.PI * 2.1; pts.push([210 + Math.cos(a) * 170, 540 + Math.sin(a) * 44]); } p.stroke(pts, 8, "#c4202c"); }
+/** any custom card standing on the ground (goats): sized by distance like a person */
+const custom = (out: Stage, cam: CamInfo, key: string, draw: (p: Pen) => void, p: V3, scale = 1, mirror = false, blobK = 0.8) => {
+  const d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 0.6 * scale, p[2])) / scale, [w, h, k] = tier(d * 1.6);
+  out.places.push({ key: `C|${key}`, x: p[0], y: p[1], z: p[2], scale, mirror, size: [w, h, k], draw });
+  blob(out, p[0], p[1], p[2], scale * blobK);
 };
-/** fountain pen (80 x 320), nib at the bottom */
-const fxPen = (p: Pen) => { p.poly([[28, 10], [52, 10], [54, 230], [26, 230]], "#1f2a44", 6); p.poly([[30, 230], [50, 230], [40, 300]], "#e8c45a", 5); p.stroke([[30, 40], [50, 40]], 4, "#e8c45a"); };
-/** the company badge: gold circle, a brown bear upright carrying a large shell (600 x 600) */
-const fxBadge = (p: Pen) => {
-  p.ell(300, 300, 280, 280, "#d9a93a", 14); p.ell(300, 300, 236, 236, "#f2e2b0", 10); p.ell(300, 300, 262, 262, null, 5);
-  const g = p.g; g.save(); g.translate(300 - 0.43 * 300, 300 - 0.43 * 600); g.scale(0.43, 0.43);
-  bearFront(new Pen(g), { pose: "shell", expr: "proud", blink: 0 }); g.restore();
-};
-/** gleam streak (512 x 128) */
-const fxGleam = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,240,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 44, 512, 40); p.ell(256, 64, 26, 26, "#fffbe8", 0); };
-/** falling leaf (128 x 128) */
-const fxLeaf = (p: Pen) => { p.poly([[64, 10], [100, 50], [90, 100], [64, 118], [38, 100], [28, 50]], "#d9822b", 6); p.stroke([[64, 20], [64, 116]], 4, "#8a4a1a"); };
-/** shell trail across the sky (512 x 64) */
-const fxTrail = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, "rgba(240,235,225,0)"); gr.addColorStop(1, "rgba(250,246,236,0.9)"); g.fillStyle = gr; g.fillRect(0, 26, 500, 12); p.ell(500, 32, 10, 8, "#3a3a3a", 0); };
-/** soft sun shaft (256 x 512) */
-const fxBeam = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "rgba(255,236,170,0.0)"); gr.addColorStop(0.4, "rgba(255,236,170,0.32)"); gr.addColorStop(1, "rgba(255,236,170,0.12)"); g.fillStyle = gr; g.beginPath(); g.moveTo(90, 0); g.lineTo(166, 0); g.lineTo(256, 512); g.lineTo(0, 512); g.fill(); };
-const fxTear = (p: Pen) => { p.poly([[30, 4], [50, 40], [44, 58], [30, 62], [16, 58], [10, 40]], "#9fd3ff", 4); };
-const fxFlash = (p: Pen, t: number) => fxBurst(p, t, "#ffd27a", 12, 30, 220);
-const fxCrate = (p: Pen) => crate(p, 160, 120, 300, 220, 8);
 
-// ---------------- staging ----------------
+// ---------------- effect drawings ----------------
+/** a white goat in side view on the 600 x 1000 card (feet at y = 975), phase = walk */
+const goat = (p: Pen, ph: number, look = 0) => {
+  const W2 = "#f4f1ea", I = "#231B1D", sw = Math.sin(ph * Math.PI * 2) * 14;
+  for (const [x, s] of [[200, 1], [250, -1], [380, -1], [430, 1]] as const) p.stroke([[x, 800], [x + s * sw, 972]], 13, I);
+  p.ell(315, 760, 165, 95, W2, 9);
+  p.ell(300, 800, 120, 40, "#e2ddd2", 0);
+  p.stroke([[150, 720], [128, 690]], 12, W2); p.stroke([[150, 720], [128, 690]], 3, I);
+  const hx = 470 + look * 10, hy = 630;
+  p.poly([[440, 700], [470, 640], [520, 650], [500, 720]], W2, 9);
+  p.ell(hx + 20, hy, 52, 40, W2, 9);
+  p.stroke([[hx - 4, hy - 34], [hx - 34, hy - 80], [hx - 54, hy - 70]], 11, "#9a8a6a");
+  p.ell(hx - 18, hy - 6, 22, 10, "#e2ddd2", 6);
+  p.dot(hx + 26, hy - 10, 7, I); p.poly([[hx + 40, hy + 30], [hx + 50, hy + 80], [hx + 26, hy + 40]], W2, 6);
+  p.stroke([[hx + 56, hy + 12], [hx + 66, hy + 14]], 5, I);
+};
+/** rain sheet (soft): slanted streaks shifting with the step u */
+const fxRain = (p: Pen, u: number) => {
+  for (let k = 0; k < 70; k++) { const x = ((k * 53) % 600) + 10, y = ((k * 97 + u * 900) % 1100) - 100; p.stroke([[x, y], [x - 14, y + 70]], 3.2, "rgba(190,210,255,0.55)"); }
+};
+/** a long cast shadow of a man in a hat (flat on the ground, 200 x 800, feet at the bottom) */
+const fxFigShadow = (p: Pen) => {
+  const g = p.g; g.fillStyle = "rgba(8,10,20,0.75)"; g.beginPath(); g.moveTo(80, 800); g.lineTo(120, 800); g.lineTo(128, 300); g.lineTo(150, 230); g.lineTo(132, 120);
+  g.lineTo(160, 96); g.lineTo(40, 96); g.lineTo(68, 120); g.lineTo(50, 230); g.lineTo(72, 300); g.closePath(); g.fill();
+};
+/** Morse dots and dashes floating up and fading (300 x 600) */
+const fxMorse = (p: Pen, u: number) => {
+  const pat = [1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1];
+  for (let k = 0; k < pat.length; k++) { const y = 560 - ((u * 900 + k * 70) % 600), a = Math.max(0, Math.min(1, y / 200)), x = 150 + Math.sin(k * 1.7 + u * 3) * 70;
+    const c = `rgba(255,236,140,${(0.95 * a).toFixed(2)})`;
+    if (pat[k]) p.ell(x, y, 13, 13, c, 0); else p.band([[x - 26, y], [x + 26, y]], c, 13, 0, "round"); }
+};
+/** glowing typed message on a dark band, n characters shown (1200 x 360) */
+const fxTyped = (p: Pen, lines: string[], n: number) => {
+  const g = p.g; g.fillStyle = "rgba(14,16,26,0.82)"; g.beginPath(); g.roundRect(10, 10, 1180, 340, 30); g.fill();
+  g.strokeStyle = "#E0A526"; g.lineWidth = 6; g.stroke();
+  let left = n;
+  lines.forEach((ln, i) => { const s = ln.slice(0, Math.max(0, left)); left -= ln.length;
+    g.save(); g.font = `700 70px "Courier New", monospace`; g.fillStyle = "#ffe8a0"; g.shadowColor = "#ffcf5a"; g.shadowBlur = 18; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(s, 60, 110 + i * 130); g.restore(); });
+};
+/** the open satchel: press card lifted to show the radio underneath (500 x 400), lift 0..1 */
+const fxSatchel = (p: Pen, lift: number) => {
+  p.poly([[40, 150], [460, 150], [440, 390], [60, 390]], "#6a4430", 8);
+  p.poly([[70, 170], [430, 170], [420, 300], [80, 300]], "#2a1c14", 0);
+  p.poly([[110, 190], [390, 190], [390, 290], [110, 290]], "#3a3c3e", 6); // the radio
+  for (let k = 0; k < 3; k++) { p.ell(160 + k * 70, 230, 22, 22, "#103020", 4); p.ell(160 + k * 70, 230, 15, 15, "#6CFF9C", 0); }
+  p.band([[300, 270], [370, 270]], "#c9c4b8", 10, 3);
+  const y = 210 - lift * 150, r = -0.15 * lift;
+  const g = p.g; g.save(); g.translate(250, y); g.rotate(r);
+  p.poly([[-150, -80], [150, -80], [150, 80], [-150, 80]], "#f2e8d5", 7); p.poly([[-150, -80], [150, -80], [150, -40], [-150, -40]], "#b22222", 0);
+  text(p, "NEW YORK POST", 0, -60, 30, "#ffffff"); text(p, "PRESS", 20, 20, 72); p.poly([[-130, -25], [-80, -25], [-80, 50], [-130, 50]], "#6a6258", 0);
+  g.restore();
+  p.poly([[30, 130], [470, 130], [480, 170], [20, 170]], "#7a5236", 8); // the flap
+};
+/** footprint decal (flat): a boot print or Cuthbert's neat round print (120 x 200) */
+const fxPrint = (p: Pen, round: boolean) => {
+  const c = "rgba(110,130,170,0.75)";
+  if (round) { p.ell(60, 100, 34, 34, c, 0); p.ell(60, 100, 22, 22, "rgba(150,170,205,0.6)", 0); return; }
+  p.ell(60, 70, 34, 52, c, 0); p.ell(60, 160, 26, 30, c, 0);
+};
+/** falling leaf (soft) */
+const fxLeafV = (p: Pen) => { p.poly([[64, 10], [100, 50], [90, 100], [64, 118], [38, 100], [28, 50]], "#c8883a", 6); p.stroke([[64, 20], [64, 116]], 4, "#7a4a1a"); };
+/** dust motes in a sunbeam (soft, 400 x 600) */
+const fxMotes = (p: Pen, u: number) => { for (let k = 0; k < 40; k++) { const x = (k * 89) % 400, y = (k * 137 + u * 120) % 600; p.ell(x, y, 3 + (k % 3), 3 + (k % 3), "rgba(255,240,210,0.7)", 0); } };
+/** a monocle glint (128 x 128) */
+const fxGlint = (p: Pen) => { for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; p.band([[64, 64], [64 + Math.cos(a) * 60, 64 + Math.sin(a) * 60]], "#ffffff", 10, 0, "round"); } p.ell(64, 64, 16, 16, "#ffffff", 0); };
+/** wind-blown snow (soft, 600 x 400) */
+const fxSnowWind = (p: Pen, u: number) => { for (let k = 0; k < 60; k++) { const y = (k * 61) % 400, x = ((k * 113) + u * 1400) % 640 - 20; p.band([[x, y], [x + 30, y + 6]], "rgba(255,255,255,0.85)", 5, 0, "round"); } };
+/** gloved fingers counting (soft insert near the hand) */
+const fxCount = (p: Pen, n: number) => { for (let k = 0; k < 5; k++) p.band([[60 + k * 26, 200], [60 + k * 26, k < n ? 70 : 150]], "#4a3a2e", 22, 4, "round"); p.ell(110, 220, 80, 50, "#4a3a2e", 4); };
+
+// ---------------- the shots ----------------
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   findSun(cam, SUN);
   const add = (s: Spec) => place(out, cam, s, t);
-  const bear = (s: BSpec) => placeBear(out, cam, s, t);
-  const sd = SHOTS[id - 1], t0 = sd.a / FPS, t1 = sd.b / FPS;
-  const d = (x: number, y: number, z: number) => at(DK, x, y, z), r = (x: number, y: number, z: number) => at(RD, x, y, z);
-  const c = (x: number, y: number, z: number) => at(CP, x, y, z), n = (x: number, y: number, z: number) => at(TN, x, y, z);
-  const h = (x: number, y: number, z: number) => at(HU, x, y, z), m = (x: number, y: number, z: number) => at(CM, x, y, z);
-  const s = (x: number, y: number, z: number) => at(CS, x, y, z), zo = (x: number, y: number, z: number) => at(ZO, x, y, z);
-  const k = (x: number, y: number, z: number) => at(PK, x, y, z);
-  const carryCrate = (p: V3, sc = 1) => still(out, "crate", 320, 240, fxCrate, [p[0], p[1] + 1.02 * sc, p[2] + 0.12], 0.46 * sc, 0.34 * sc);
-  const sweat = (p: V3, ph: number) => { const u = ((t * 1.4 + ph) % 1); out.fx.push({ key: "sweat", cw: 120, ch: 160, draw: fxSweat, x: p[0] + 0.22 + 0.15 * u, y: p[1] + 1.62 + 0.1 * u - 0.3 * u * u, z: p[2] + 0.05, w: 0.06, h: 0.08 }); };
+  const sd = SHOTS[id - 1], t0 = sd.a / FPS;
+  const A = (o: V3) => (x: number, y: number, z: number) => at(o, x, y, z);
+  const ly = A(LY), mk = A(MK), py = A(PY), fm = A(FM), bc = A(BC), fo = A(FO), of = A(OF), tr = A(TR), gs = A(GS), cf = A(CF), rm = A(RM), mh = A(MH), ld = A(LD), fr = A(FR), vd = A(VD);
+  const step = (rate = 1.9) => (t * rate) % 1;
+  const rain = (p: V3) => { const u = Math.round(((t * 3) % 1) * 8) / 8; for (const [dx, dz, s] of [[0, 1.0, 3], [-1.6, -2.5, 4.5], [1.2, -6, 6]] as const) out.fx.push({ key: `rain|${u}`, cw: 600, ch: 1000, draw: (q) => fxRain(q, u), x: p[0] + dx, y: 1.6 + s * 0.2, z: p[2] + dz, w: s * 0.7, h: s, soft: true }); };
+  const morse = (p: V3, life = 9) => { const u = Math.round(((t - t0) / life) * 60) / 60; out.fx.push({ key: `morse|${u}`, cw: 300, ch: 600, draw: (q) => fxMorse(q, u), x: p[0], y: p[1] + 0.35, z: p[2], w: 0.35, h: 0.7, soft: true }); };
+  const typed = (p: V3, lines: string[], tStart: number, cps: number, w = 1.0) => { const n = Math.max(0, Math.floor((t - tStart) * cps)); if (n <= 0) return;
+    out.fx.push({ key: `typed|${lines[0]}|${n}`, cw: 1200, ch: 360, draw: (q) => fxTyped(q, lines, n), x: p[0], y: p[1], z: p[2], w, h: w * 0.3 }); };
+  const crowdMarket = () => {
+    for (let q = 0; q < 7; q++) { const dir = q % 2 ? 1 : -1, span = 16, x0 = ((q * 3.7 + (t - sa(13)) * 1.1 * dir) % span + span) % span - span / 2, z = 0.9 + (q % 3) * 0.7 - (q > 3 ? 2.0 : 0);
+      add({ i: 30 + q, o: town(q), at: mk(x0, 0, z), mode: "stroll", phase: step(1.8 + q * 0.07), expr: q % 3 ? "neutral" : "smile" }); }
+    for (let k = 0; k < 4; k++) add({ i: 40 + k, o: { ...VEND, jacket: ["#e9e2d4", "#d9c6a0", "#c9d6e0", "#e2d0c0"][k] }, at: mk(-7 + k * 3.4 + 0.3, 0, -7.6 + ((k % 2) * 0.6)), expr: k % 2 ? "grin" : "smile", wave: k === 1 ? 0.5 + 0.5 * Math.sin(t * 5) : undefined });
+  };
   switch (id) {
+    // ---------------- Lyon, the hook ----------------
     case 1: case 2: {
-      const stop = W(4) - 0.12, u = smooth((t - t0) / (stop - t0));
-      const walking = id === 1 && t < stop;
-      bear({ at: d(id === 1 ? lerp(-0.85, -0.3, u) : -0.3, 0, 0.4), cap: true, pose: walking ? "walk" : "stand", phase: (t * 1.6) % 1, facing: id === 1 && t < stop ? -1 : 0,
-        expr: id === 1 ? [[0, "happy"], [stop, "surprised"], [W(7), "sheepish"]] : "sheepish", earsDown: id === 2 || t > W(6), look: id === 2 ? 1 : 0 });
-      if (id === 1) {
-        for (let q = 0; q < 3; q++) { const g = 0.28 + 0.12 * q + 0.03 * (t - t0); add({ i: 20 + q, o: soldierW(q), at: [0.05, 7 * g * 0.98, 1 + 9.3 * g], mode: "stroll", phase: (t * 1.8 + q * 0.3) % 1, expr: "smile", noBlob: true }); }
-        const hu = easeOut((t - stop + 0.18) / 0.3);
-        if (t > stop - 0.25) out.fx.push({ key: "stophand", cw: 400, ch: 400, draw: fxStopHand, x: d(0, 0, 0)[0] + lerp(1.0, 0.05, hu), y: 1.5, z: -0.15, w: -0.5, h: 0.5 });
-      }
+      const [vx, vz] = vLyon(t);
+      add({ i: 1, o: VIRG, at: ly(vx, 0, vz), mode: "stroll", phase: step(2.3), expr: id === 1 ? [[0, "nervous"], [1.3, "scared"], [2.2, "nervous"]] : "nervous", look: id === 1 && t > 1.3 && t < 2.2 ? -1 : 0 });
+      if (id === 1) for (const [dx, dz] of [[-0.6, 0], [0.5, 0.4]]) out.fx.push({ key: "figshadow", cw: 200, ch: 800, draw: fxFigShadow, x: LY[0] + dx, y: 0.02, z: LY[2] - 14 + dz + t * 0.8, w: 0.8, h: 3.4, flat: true, rot: Math.PI + 0.15 });
+      rain(ly(vx, 0, vz));
       break;
     }
-    case 3: case 4: {
-      const ho = id === 4 ? smooth((t - W(29) + 0.1) / 0.7) : 0;
-      add({ i: 1, o: BOY, at: r(0.38, 0, 0.1), expr: ho > 0.5 ? "smile_closed" : "smile", look: -1, prop: ho < 0.5 ? "paper" : null });
-      add({ i: 2, o: KEEPER, at: r(-0.42, 0, 0.32), expr: [[0, "smile"], [W(25), "grin"]], look: 1, prop: ho < 0.3 ? "tins" : null, tilt: 4 });
-      add({ i: 3, o: soldierW(0), at: r(-1.15, 0, -0.45), expr: "smile", look: 1, tilt: 6 });
-      add({ i: 4, o: soldierW(1), at: r(1.2, 0, -0.35), expr: "smile_closed", look: -1, tilt: -6 });
-      add({ i: 5, o: soldierW(2), at: r(0.15, 0, -1.0), expr: "smile", tilt: 3 });
-      for (const [q, x, z] of [[0, -6.5, -1.2], [1, -8, -0.6], [2, 6.2, -1.4], [3, 9.5, -1.0], [4, -12, -1.5]] as const)
-        add({ i: 50 + q, o: soldierW(q + 1), at: r(x, 0, z), expr: q % 2 ? "smile" : "neutral", mode: q === 1 ? "sit" : "stand", look: x < 0 ? 1 : -1 });
-      const cp = [lerp(0.38, -0.36, ho), lerp(0.58, 0.66, ho) + 0.08 * Math.sin(ho * Math.PI), lerp(0.24, 0.48, ho)] as const;
-      bear({ at: r(cp[0], cp[1], cp[2]), cub: true, scale: 0.3, pose: "sit", expr: ho > 0.9 ? "curious" : "happy", look: ho > 0.6 ? -1 : 0, noBlob: true, facing: ho > 0.6 ? -1 : 0 });
-      for (let q = 0; q < 3; q++) still(out, `dust${q}`, 400, 400, (p) => fxSmoke(p, 0.5 + 0.1 * q, "226,200,160"), r(-6 + q * 7, 1.2, -6 - q), 7, 5, { soft: true });
+    case 3: case 4:
+      add({ i: 1, o: VIRG, at: ly(3.8, 0, 0.05), expr: id === 3 ? "scared" : [[0, "neutral"], [W(18), "smile_closed"]], look: id === 3 ? -1 : 0, headTilt: id === 4 ? -10 : 0, tilt: id === 3 ? -3 : 0 });
+      rain(ly(3.0, 0, 0)); break;
+    // ---------------- the memory ----------------
+    case 5: for (let k = 0; k < 5; k++) { const y = 3.2 - (((t - t0) * 0.5 + k * 0.6) % 3.2); out.fx.push({ key: "leafV", cw: 128, ch: 128, draw: fxLeafV, x: FO[0] - 1.2 + k * 0.6, y, z: FO[2] + 1.5 - (k % 2), w: 0.12, h: 0.12, rot: t * 2 + k, soft: true }); } break;
+    // ---------------- the State Department ----------------
+    case 6: case 7:
+      add({ i: 1, o: VIRG_SUIT, at: of(0.55, 0, 0.25), mode: "sit", expr: id === 6 ? "smile" : [[0, "smile"], [W(39), "nervous"]], prop: id === 6 ? "paper" : null, look: -1 });
+      add({ i: 2, o: OFFICIAL, at: of(-0.15, 0.08, -1.8), mode: "sit", expr: id === 6 ? "neutral" : "stern", look: 1, headTilt: id === 7 ? 6 : 0 });
       break;
-    }
-    case 5: {
-      add({ i: 2, o: KEEPER, at: n(-0.2, 0, 0.05), mode: "sit", expr: [[0, "smile_closed"], [W(39), "laugh"]], look: 1 });
-      bear({ at: n(0.02, 0.24, 0.3), cub: true, scale: 0.32, pose: "bottle", expr: "drink", noBlob: true, phase: t });
-      break;
-    }
-    case 6: {
-      const P = -Math.PI / 2;
-      [-1.8, -0.6, 0.6, 1.8].forEach((x, q) => {
-        const o = q === 2 ? KEEPER : soldierW(q + 1);
-        add({ i: 30 + q, o: { ...o, hat: "hair", hair: "#3a2a20" }, at: n(x, 0.47, 1.02), expr: "smile_closed", blink: 1, pitch: P, noBlob: true });
-      });
-      const br = 0.012 * Math.sin(t * 2.6);
-      bear({ at: n(0.62, 0.62 + br, -0.05), cub: true, scale: 0.45, pose: "curl", pitch: P, noBlob: true, phase: t * 0.4 });
-      fx(out, t, W(44), 0.9, "z", 120, 160, (p, u) => fxZ(p, u), n(-1.7, 0.9, 0.2), 0.25, 0.32, 8);
-      break;
-    }
-    case 7: {
-      bear({ at: c(0.32, 0, 0.05), scale: 1.0, pose: "wrestle", expr: "happy", tilt: -8 });
-      add({ i: 3, o: soldierW(0), at: c(-0.3, 0.1, 0.35), mode: "fall", expr: "laugh", roll: -0.5, noBlob: true });
-      add({ i: 4, o: soldierW(1), at: c(-1.7, 0, -1.0), expr: "laugh", look: 1 });
-      add({ i: 5, o: soldierW(3), at: c(1.75, 0, -0.9), expr: "laugh", look: -1, wave: 1 });
-      add({ i: 6, o: soldierW(2), at: c(-2.6, 0, -1.8), expr: "grin", look: 1 });
-      add({ i: 7, o: soldierW(4), at: c(-0.5 + 0.8 * (t - t0), 0, -6.5), mode: "stroll", phase: (t * 1.8) % 1, expr: "smile" });
-      fx(out, t, W(48) + 0.05, 0.9, "sand", 300, 300, (p, u) => fxDust(p, u), c(-0.2, 0.35, 0.5), 1.4, 1.4, 10, true);
-      break;
-    }
     case 8: {
-      bear({ at: c(3.15, 0, 0.2), scale: 1.0, pose: "beer", expr: [[0, "drink"], [W(53) + 0.15, "bliss"]] });
-      add({ i: 4, o: soldierW(1), at: c(4.05, 0, -0.35), expr: "laugh", prop: "beer", look: -1 });
-      add({ i: 5, o: soldierW(3), at: c(2.2, 0, -1.0), expr: "grin", prop: "beer", look: 1 });
-      add({ i: 7, o: soldierW(4), at: c(5.0 - 0.8 * (t - t0), 0, -5.5), mode: "stroll", phase: (t * 1.8) % 1, expr: "smile" });
-      fx(out, t, W(51) - 0.05, 0.35, "pop", 500, 500, (p, u) => fxBurst(p, u, "#fff3b0", 8, 20, 160), c(3.5, 1.2, 0.35), 0.35, 0.35, 6);
+      const ds = smooth((t - (W(43) - 0.3)) / 0.25), up = t > W(43) + 0.25 ? smooth((t - W(43) - 0.25) / 0.3) : 0;
+      out.fx.push({ key: "stamptool", cw: 200, ch: 260, draw: fxStampTool, x: OF[0] + 0.12, y: 1.42 - 0.38 * ds + 0.3 * up, z: OF[2] - 0.72, w: 0.22, h: 0.29 });
+      add({ i: 1, o: VIRG_SUIT, at: of(0.95, 0, -0.1), mode: "sit", expr: [[0, "nervous"], [W(43) + 0.15, "stern"]], look: -1 });
       break;
     }
-    case 9: {
-      const u = smooth((t - t0) / (W(63) - t0));
-      add({ i: 9, o: SPY, at: h(lerp(1.5, 0.35, u), 0, lerp(4.6, 2.15, u)), mode: "stroll", phase: (t * 1.1) % 1, expr: "nervous", look: Math.sin(t * 3) > 0 ? 1 : -1, tilt: 6, facing: -1 });
-      fx(out, t, t0, 30, "steam", 400, 400, (p, u2) => fxSteamW(p, u2 * 20 % 1), h(0.4, 2.75, 0.2), 1.2, 1.2, 60, true);
-      break;
-    }
+    // ---------------- the train ----------------
+    case 9: add({ i: 1, o: VIRG, at: tr(-0.35, 0.02, -0.55), mode: "sit", expr: [[0, "neutral"], [W(49), "smile_closed"]], look: -1 }); break;
     case 10: {
-      const open = W(64) + 0.1, scream = W(66) - 0.05;
-      bear({ at: h(-0.55, 0.06, -0.25), pose: "tub", bubbles: true, expr: [[0, "calm"], [W(68), "surprised"]], look: t > W(67) ? 1 : 0, facing: t > W(67) ? 1 : 0, noBlob: true });
-      add({ i: 9, o: t > scream ? SPY_BARE : SPY, at: h(0.1, 0, 2.0), expr: [[0, "nervous"], [scream, "shock"]], look: -1 });
-      if (t > scream) { const u = clamp01((t - scream) / 0.8); out.fx.push({ key: "cap", cw: 200, ch: 120, draw: fxCap, x: h(0.1, 0, 0)[0] + 0.1 * u, y: 1.9 + 1.4 * u - 0.6 * u * u, z: h(0, 0, 2.0)[2], w: 0.3, h: 0.18, rot: u * 6 }); }
-      fx(out, t, W(69), 0.3, "popb", 120, 120, (p, u) => fxPop(p, u), h(-0.45, 1.75, -0.1), 0.18, 0.18, 6);
-      if (t < open + 0.3) void 0;
-      fx(out, t, t0, 30, "steam", 400, 400, (p, u2) => fxSteamW(p, u2 * 20 % 1), h(-1.0, 1.9, -0.9), 1.0, 1.0, 60, true);
+      add({ i: 1, o: VIRG, at: tr(-0.35, 0.02, -0.55), mode: "sit", expr: [[0, "smile_closed"], [W(55), "grin"]], look: 1 });
+      const lift = Math.round(smooth((t - t0 - 0.3) / 0.8) * 12) / 12;
+      out.fx.push({ key: `satchel|${lift}`, cw: 500, ch: 400, draw: (q) => fxSatchel(q, lift), x: TR[0] - 0.28, y: 0.72, z: TR[2] - 0.25, w: 0.52, h: 0.42 });
       break;
     }
-    case 11: case 12: {
-      const got = id === 12 || t > W(75) - 0.05;
-      bear({ at: h(-0.1, 0.06, -0.45), pose: got ? "beer" : "tub", bubbles: true, expr: id === 11 ? [[0, "happy"], [W(75), "drink"]] : "bliss", noBlob: true });
-      add({ i: 2, o: KEEPER, at: h(0.75, 0, -0.85), expr: "grin", prop: got ? null : "beer", look: -1, wave: got ? 1 : undefined });
-      if (id === 12) {
-        add({ i: 3, o: soldierW(0), at: h(-1.0, 0, 0.55), expr: "laugh", wave: 1 });
-        add({ i: 4, o: soldierW(2), at: h(-1.15, 0, -0.55), expr: "grin", wave: 1 });
-        fx(out, t, W(79) - 0.1, 30, "shower", 256, 512, (p, u) => fxShower(p, (u * 30) % 1), h(-0.12, 1.7, -0.6), 0.5, 1.0, 120, true);
-      }
-      fx(out, t, t0, 30, "steam", 400, 400, (p, u2) => fxSteamW(p, u2 * 20 % 1), h(-1.0, 1.9, -1.2), 1.0, 1.0, 60, true);
+    // ---------------- the Gestapo office ----------------
+    case 11: add({ i: 3, o: GESTAPO, at: gs(-0.15, 0, -1.6), expr: "stern", wave: t > W(62) ? 0.2 : 0.9, look: -1 }); break;
+    case 12: add({ i: 3, o: GESTAPO, at: gs(-1.15, 0, -1.55), expr: [[0, "stern"], [W(69), "grin"]], look: 1, tilt: 6 });
+      if (t > W(69) - 0.1) out.fx.push({ key: "glint", cw: 128, ch: 128, draw: fxGlint, x: GS[0] - 1.08, y: 1.72, z: GS[2] - 1.4, w: 0.07 + 0.05 * Math.sin((t - W(69)) * 9) ** 2, h: 0.07 + 0.05 * Math.sin((t - W(69)) * 9) ** 2 }); break;
+    case 20: add({ i: 3, o: GESTAPO, at: gs(0.75, 0, -1.4), expr: [[0, "stern"], [W(116), "grin"]], look: 1, wave: 0.6 }); break;
+    // ---------------- the market ----------------
+    case 13: case 14: case 15: case 16: {
+      crowdMarket();
+      const x = vMarket(t), walk = id < 16 || x < 3.5;
+      add({ i: 1, o: VIRG, at: mk(x, 0, 0.4), mode: walk ? "stroll" : "stand", phase: step(2.0), expr: id === 13 ? "neutral" : id === 14 ? "nervous" : id === 15 ? "pained" : [[0, "nervous"], [W(97), "relief"]] });
+      const standUp = id === 16 && t > W(94) && t < W(97) - 0.1;
+      add({ i: 4, o: GESTAPO, at: mk(-2.6, standUp ? 0 : 0.05, -3.05), mode: standUp ? "stand" : "sit", prop: id === 13 || (id === 14 && t < W(83)) ? "paper" : null, expr: id >= 14 && (id > 14 || t > W(83)) ? "stern" : "neutral", look: 1 });
+      add({ i: 5, o: { ...GESTAPO, hat: "flatcap", cap: "#2a2a2e" }, at: mk(-1.8, 0.05, -3.1), mode: "sit", expr: "neutral", look: -1 });
+      if (id === 15) { const p = mk(x, 0, 0.4); out.fx.push({ key: "sweat", cw: 120, ch: 160, draw: fxSweat, x: p[0] + 0.15, y: 1.72 - 0.25 * ((t * 1.3) % 1), z: p[2] + 0.05, w: 0.05, h: 0.07 }); }
       break;
     }
-    case 13: {
-      const slap = W(84) - 0.08;
-      add({ i: 3, o: soldierW(0), at: m(-1.1, 0, -1.85), expr: [[0, "neutral"], [slap, "shock"]], tilt: 5, look: 1 });
-      add({ i: 2, o: KEEPER, at: m(-0.5, 0, -2.05), expr: [[0, "neutral"], [slap, "stern"]], tilt: 4 });
-      add({ i: 4, o: soldierW(1), at: m(0.62, 0, -2.1), expr: [[0, "neutral"], [slap, "nervous"]], tilt: -4 });
-      add({ i: 5, o: soldierW(3), at: m(1.2, 0, -1.8), expr: [[0, "neutral"], [slap, "stern"]], tilt: -5, look: -1 });
-      bear({ at: m(0.06, 0, -2.4), scale: 1.22, expr: "curious", headTilt: t > W(85) ? 12 : 0, cap: false });
-      const u = easeOut((t - slap + 0.18) / 0.18);
-      if (t > slap - 0.18) still(out, "orders", 600, 420, fxOrders, m(0.2, 0.86 + 0.5 * (1 - u), -1.0), 0.5, 0.35, { flat: true, rot: 0.08 });
-      fx(out, t, slap, 0.35, "slap", 500, 500, (p, u2) => fxBurst(p, u2, "#fff3b0", 10, 30, 200), m(0.2, 0.95, -1.0), 0.7, 0.7, 6);
+    // ---------------- the cafe back room ----------------
+    case 17:
+      add({ i: 1, o: VIRG, at: cf(0, 0, -1.05), expr: "smile", wave: 0.3 });
+      for (const [q, x, z] of [[0, -1.0, -0.7], [1, 1.0, -0.65], [2, 0.75, 0.75]] as const) add({ i: 10 + q, o: helper(q), at: cf(x, 0, z), expr: q === 1 ? "grin" : "smile", headTilt: 6 * Math.sin(t * 4 + q) });
       break;
-    }
-    case 15: {
-      add({ i: 11, o: BRIT, at: d(1.72, 0, 0.95), expr: "stern", prop: "clipboard", look: 1, facing: 1 });
-      const tap = t > W(96) - 0.1 && t < W(98) + 0.4 ? Math.abs(Math.sin((t - W(96)) * 12)) : 0;
-      still(out, "pen", 80, 320, fxPen, d(2.55, 1.48 + 0.04 * tap, 1.32), 0.035, 0.15, { rot: -0.6 });
+    case 18:
+      add({ i: 1, o: VIRG, at: cf(2.55, 0, 0.55), expr: "whistle", look: -1, wave: 0.0 });
+      add({ i: 12, o: PILOT, at: cf(1.62, -1.0, 1.28), expr: "nervous", look: 1 });
+      add({ i: 13, o: { ...PILOT, hair: "#3a2418" }, at: cf(1.98, -1.05, 1.18), expr: "scared", look: 1, noBlob: true });
       break;
-    }
-    case 16: {
-      bear({ at: d(-10, 0, 3.6), pose: t < t0 + 1.6 ? "sit" : "sit", expr: "sad", earsDown: true, look: 1, facing: 1 });
-      break;
-    }
-    case 17: {
-      add({ i: 2, o: KEEPER, at: m(-1.8, 0, -1.08), mode: "sit", expr: "stern", look: 1 });
-      bear({ at: m(-0.55, 0, 0.05), cap: true, expr: "proud", facing: -1 });
-      break;
-    }
-    case 18: {
-      const nch = Math.floor(clamp01((t - W(117) + 0.1) / (W(119) + 0.3 - W(117))) * 9);
-      still(out, `typed${nch}`, 512, 384, (p) => fxTyped(p, nch), m(-1.55, 0.99, -0.72), 0.36, 0.27);
-      break;
-    }
-    case 19: {
-      const hit = W(122) - 0.04, u = t < hit ? smooth((t - hit + 0.35) / 0.35) : 1 - smooth((t - hit - 0.15) / 0.3);
-      still(out, t > hit ? "paybookS" : "paybook", 512, 360, (p) => fxPaybook(p, t > hit), m(-0.5, 0.795, -0.45), 0.32, 0.225, { flat: true });
-      still(out, "stamp", 200, 260, fxStampTool, m(-0.42, 0.9 + 0.35 * (1 - u), -0.38), 0.14, 0.18);
-      fx(out, t, hit, 0.3, "thump", 500, 500, (p, u2) => fxBurst(p, u2, "#fff3b0", 10, 30, 200), m(-0.42, 0.85, -0.4), 0.4, 0.4, 6);
-      break;
-    }
-    case 20: {
-      bear({ at: m(0.65, 0, -1.3), cap: true, pose: "salute", expr: "proud", headTilt: -3 });
-      add({ i: 2, o: KEEPER, at: m(-0.4, 0, -1.9), expr: "grin", look: 1 });
-      break;
-    }
-    case 21: {
-      const ticks = Math.min(6, Math.floor(clamp01((t - t0) / (W(134) - t0)) * 6.99)), circle = clamp01((t - W(136)) / 0.6);
-      still(out, `list${ticks}|${Math.round(circle * 10)}`, 512, 640, (p) => fxList(p, ticks, circle), d(2.65, 1.15, -4.35), 0.42, 0.525);
-      const py = 1.15 + 0.525 * (0.5 - (120 + Math.min(6, ticks + (t > W(134) ? 0 : 0.5)) * 70) / 640);
-      still(out, "pen", 80, 320, fxPen, d(2.7 + 0.04 * Math.sin(t * 9), py + 0.07, -4.3), 0.04, 0.16, { rot: 0.35 });
-      break;
-    }
-    case 22: {
-      const lookUp = W(139) - 0.05;
-      add({ i: 11, o: BRIT, at: d(1.95, 0, -4.55), expr: [[0, "stern"], [lookUp, "shock"], [W(140) + 0.6, "stern"]], prop: "clipboard", look: 1, facing: 1, headTilt: t > lookUp ? -6 : 0 });
-      bear({ at: d(2.62, 0, -3.5), cap: true, expr: "calm", headTilt: t > W(140) + 0.3 && t < W(140) + 0.6 ? 8 : 0, look: -1 });
-      add({ i: 20, o: soldierW(0), at: d(1.35, 0, -3.45), expr: "neutral" });
-      add({ i: 21, o: soldierW(1), at: d(3.75, 0, -3.5), expr: "neutral" });
-      add({ i: 22, o: soldierW(2), at: d(4.7, 0, -3.55), expr: "neutral" });
-      break;
-    }
+    case 19: add({ i: 1, o: VIRG, at: cf(-2.0, 0.02, -2.05), mode: "sit", expr: "neutral", look: 1 }); morse(cf(-1.95, 1.05, -1.6)); break;
+    case 21: add({ i: 1, o: VIRG, at: rm(0.45, 0, -0.65), expr: [[0, "scared"], [W(117), "stern"]], look: 1 }); break;
+    // ---------------- the Pyrenees ----------------
+    case 22: add({ i: 6, o: GUIDE, at: py(-1.2, 0, -2.4 - (t - t0) * 0.4), mode: "stroll", phase: step(1.5), expr: "stern" });
+      add({ i: 1, o: VIRG_SNOW, at: py(0.2, 0, -0.6 - (t - t0) * 0.4), mode: "stroll", phase: step(1.4), expr: "pained" }); break;
     case 23: {
-      for (let q = 0; q < 8; q++) { const p = s(-5.5 + q * 1.3 + 0.4 * (t - t0), 0, 9 - q * 0.7); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.6 + q * 0.37) % 1, expr: q % 2 ? "stern" : "nervous" }); if (q % 2 === 0) carryCrate(p); }
-      for (let q = 0; q < 4; q++) fx(out, t, t0 + 0.25 + q * 0.5, 1.4, `smk${q % 2}`, 400, 400, (p, u) => fxSmoke(p, u, "150,140,130"), s(-30 + q * 22, 14 + q * 4, -200 - q * 30), 40, 40, 14, true);
-      for (let q = 0; q < 3; q++) fx(out, t, t0 + 0.2 + q * 0.6, 0.3, "flash", 500, 500, (p, u) => fxFlash(p, u), s(-20 + q * 24, 12 + q * 5, -210 - q * 25), 16, 16, 6);
+      const z = 0.25 - (t - t0) * 0.45;
+      add({ i: 1, o: VIRG_SNOW, at: py(0.7, 0, z), mode: "stroll", phase: step(1.4), expr: "pained" });
+      for (let k = 0; k < 6; k++) { const pz = z + 0.35 + k * 0.32, round = k % 2 === 0; out.fx.push({ key: `print${round}`, cw: 120, ch: 200, draw: (q) => fxPrint(q, round), x: PY[0] + 0.7 + (round ? 0.09 : -0.09), y: 0.012, z: PY[2] + pz, w: round ? 0.1 : 0.12, h: round ? 0.1 : 0.22, flat: true, rot: 0 }); }
       break;
     }
-    case 24: {
-      for (let q = 0; q < 5; q++) { const p = s(-3.0 + q * 1.3 + 0.5 * (t - t0), 0, 0.6 - q * 0.25); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.4 + q * 0.3) % 1, expr: q % 2 ? "nervous" : "scared", look: 0, tilt: 5 }); carryCrate(p); }
-      for (let q = 0; q < 3; q++) { const u = clamp01((t - t0 - q * 0.4) / 0.9); if (u > 0 && u < 1) out.fx.push({ key: "trail", cw: 512, ch: 64, soft: true, draw: fxTrail, x: s(-14 + 30 * u, 0, 0)[0], y: 12 + q * 2 + 2 * Math.sin(u * 3), z: s(0, 0, -8 - q * 3)[2], w: 6, h: 0.75 }); }
-      fx(out, t, t0 + 0.6, 0.35, "flash", 500, 500, (p, u) => fxFlash(p, u), s(14, 6, -70), 10, 10, 6);
-      add({ i: 46, o: KEEPER, at: s(-0.6, 0, 3.0), expr: "scared", look: 0, tilt: -4 });
+    case 24: { const u = Math.round(((t * 1.6) % 1) * 10) / 10;
+      add({ i: 1, o: VIRG_SNOW, at: py(0.5, 0, -(t - t0) * 0.3), mode: "stroll", phase: step(1.3), expr: "pained", tilt: 9 });
+      add({ i: 6, o: GUIDE, at: py(-1.3, 0, -2.6 - (t - t0) * 0.3), mode: "stroll", phase: step(1.4), expr: "stern" });
+      out.fx.push({ key: `snowwind|${u}`, cw: 600, ch: 400, draw: (q) => fxSnowWind(q, u), x: PY[0] + 1.0, y: 1.3, z: PY[2] + 0.8, w: 2.4, h: 1.6, soft: true }); break; }
+    case 31: add({ i: 1, o: VIRG_SNOW, at: py(30.4, 0, -20.1), expr: [[0, "smile"], [W(167), "grin"]], wave: smooth((t - t0 - 0.2) / 0.4) }); break;
+    // ---------------- the mountain hut ----------------
+    case 25: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: [[0, "neutral"], [W(136), "smile_closed"]], look: -1, headTilt: -6 }); morse(mh(0.3, 1.05, -0.92)); break;
+    case 26: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: "smile_closed", look: 1 });
+      typed(mh(0.12, 1.55, -0.75), ["CUTHBERT BEING", "TIRESOME BUT I CAN COPE."], W(138) - 0.1, 14, 0.95); break;
+    case 30: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: [[0, "shock"], [W(161), "laugh"]], tilt: t > W(161) ? 8 + 4 * Math.sin(t * 9) : 0 }); break;
+    // ---------------- London ----------------
+    case 27: case 28: case 29:
+      add({ i: 7, o: OPERATOR, at: ld(-0.2, 0.02, -1.7), mode: "sit", expr: id === 27 ? [[0, "neutral"], [W(149), "nervous"]] : id === 28 ? "nervous" : "stern", look: id === 28 ? 1 : 0, headTilt: id === 27 && t > W(149) ? 8 : 0 });
+      add({ i: 8, o: LOFFICER, at: ld(0.6, 0, -1.8), expr: id === 28 ? "stern" : "neutral", wave: id === 28 ? (t < W(154) ? 0.2 : 1) : undefined, look: -1, headTilt: id === 28 && t < W(154) ? 10 : 0 });
+      if (id === 29) typed(ld(-0.2, 1.95, -1.3), ["IF CUTHBERT TIRESOME,", "HAVE HIM ELIMINATED."], W(156), 13, 1.05);
+      break;
+    // ---------------- the beach ----------------
+    case 32: add({ i: 1, o: VIRG, at: bc(0.3, 0, lerp(-3.3, -2.3, smooth((t - t0) / 1.4))), mode: "stroll", phase: step(1.6), expr: "stern" });
+      add({ i: 9, o: SAILOR, at: bc(1.1, 0.12, -4.2), mode: "sit", expr: "neutral", look: -1 }); break;
+    // ---------------- the disguise ----------------
+    case 33: { const sw = t > W(177); if (Math.abs(t - W(177)) < 0.35) fx(out, t, W(177) - 0.1, 0.4, "puff", 300, 300, (q, u) => fxPuff(q, u), fr(0.35, 1.75, -0.9), 0.6, 0.6);
+      add({ i: 1, o: sw ? VIRG_GREY : VIRG, at: fr(0.35, 0, -1.0), expr: sw ? "smile_closed" : "neutral", look: 1 }); break; }
+    case 34: { const x = lerp(-1.1, 0.9, clamp01((t - t0) / 2.2)), done = t > W(185);
+      add({ i: 1, o: VIRG_OLD, at: fr(x, 0, -0.9), mode: done ? "stand" : "stroll", phase: step(1.0), tilt: 11, expr: done ? "smile_closed" : "neutral", headTilt: done ? 8 : 0 }); break; }
+    // ---------------- the farm ----------------
+    case 35: case 36: {
+      const vx = id === 35 ? lerp(-0.6, 0.6, clamp01((t - t0) / 1.2)) : 0.8;
+      add({ i: 1, o: VIRG_OLD, at: fm(vx, 0, -2.2), mode: id === 35 ? "stroll" : "stand", phase: step(1.0), tilt: 10, expr: id === 36 && t > W(194) ? "smile_closed" : "neutral", look: id === 36 ? -1 : 0 });
+      for (let g = 0; g < 5; g++) { const gx = vx + [-1.4, -0.7, 0.9, 1.5, -0.2][g] + (id === 35 ? (t - t0) * 0.5 : 0), gz = -2.2 + [0.6, -0.5, 0.4, -0.7, 1.0][g], ph = (t * 1.5 + g * 0.27) % 1;
+        custom(out, cam, `goat|${g % 2}|${Math.round(ph * 8)}`, (q) => goat(q, Math.round(ph * 8) / 8, g % 2), fm(gx, 0, gz), 0.75, g % 2 === 1); }
+      if (id === 36) { const cx = convoy(t) + FM[0] - 18 + 5.0; add({ i: 11, o: GESTAPO, at: [cx, 0.85, FM[2] - 9 + 1.15], expr: [[0, "neutral"], [W(191), "stern"], [W(192) - 0.2, "neutral"]], look: 1, noBlob: true });
+        if (t > W(194)) { const n = Math.min(3, Math.floor((t - W(194)) * 5) + 1); out.fx.push({ key: `count${n}`, cw: 220, ch: 260, draw: (q) => fxCount(q, n), x: FM[0] + 1.15, y: 1.15, z: FM[2] - 2.1, w: 0.14, h: 0.17 }); } }
       break;
     }
-    case 25: {
-      const ppl: [V3, Outfit, number][] = [[s(1.0, 0, -0.3), KEEPER, 2], [s(2.05, 0, -0.95), soldierW(0), 3], [s(0.15, 0, 0.15), soldierW(1), 4], [s(2.9, 0, -0.15), soldierW(3), 5]];
-      ppl.forEach(([p, o, i], q) => { const bk = 4 + 3 * Math.sin(t * 7 + q); add({ i, o, at: p, expr: q % 2 ? "pained" : "nervous", tilt: bk, mode: "stand" }); carryCrate([p[0], p[1] - 0.04 * Math.abs(Math.sin(t * 7 + q)), p[2]]); sweat(p, q * 0.27); });
-      break;
-    }
-    case 26: case 27: {
-      const pick = W(160) - 0.1, lift = id === 27 ? smooth((t - pick) / 1.1) : 0;
-      const holding = id === 27 && t > pick;
-      bear({ at: s(-1.6, 0, -0.5), pose: holding ? "carry" : "stand", lift, expr: id === 26 ? "curious" : t > pick + 0.8 ? "proud" : holding ? "effort" : "curious",
-        headTilt: id === 26 ? (t < W(158) + 0.3 ? -12 : 12) : 0, look: id === 26 ? 1 : 0 });
-      if (!holding) still(out, "crate", 320, 240, fxCrate, s(-1.45, 0.17, -0.1), 0.46, 0.34);
-      add({ i: 2, o: KEEPER, at: s(-0.35, 0, 0.35), expr: id === 27 && t > W(161) ? "shock" : "nervous", look: -1, prop: id === 26 ? null : null });
-      if (id === 27) still(out, "beam", 256, 512, fxBeam, s(-1.7, 2.2, -0.7), 2.0, 4.2, { soft: true });
-      break;
-    }
-    case 28: {
-      const u = lapse(t), trips = 3, ph = (u * trips) % 1, go = ph < 0.5, a = go ? ph * 2 : 2 - ph * 2;
-      const p = s(lerp(-0.6, 3.3, a), 0, lerp(0.8, 0.5, a));
-      bear({ at: p, pose: "carry", lift: 0, phase: (t * 2.2) % 1, facing: go ? 1 : -1, expr: "happy" });
-      add({ i: 6, o: KEEPER, at: s(1.1, 0, 3.4), expr: "grin", look: 1, wave: 1 });
-      add({ i: 5, o: soldierW(1), at: s(5.9, 0, 0.6), expr: "smile", look: -1, wave: 1 });
-      add({ i: 4, o: soldierW(2), at: s(-1.6, 0, 1.2), expr: "laugh", look: 1 });
-      break;
-    }
-    case 29: {
-      bear({ at: c(0.1, 0, 0), stripes: t > W(178), expr: t > W(179) ? "proud" : "curious", look: 1, facing: 1 });
-      add({ i: 2, o: KEEPER, at: c(0.95, 0, 0.35), expr: "smile", look: -1, wave: 0.4, tilt: -4 });
-      break;
-    }
-    case 30: {
-      const u = smooth((t - t0) / 1.2), w = 2.2 * Math.max(0.06, Math.sin(u * Math.PI / 2));
-      still(out, "badge", 600, 600, fxBadge, at(BG, 0, 1.6, 0), w, 2.2);
-      const g = clamp01((t - W(189)) / 0.5);
-      if (g > 0 && g < 1) still(out, "gleam", 512, 128, fxGleam, at(BG, -1.2 + 2.4 * g, 1.6 + 1.0 - 2.0 * g, 0.05), 1.2, 0.3, { rot: -0.6, soft: true });
-      break;
-    }
-    case 31: case 32: {
-      const heard = id === 32 && t > W(208);
-      bear({ at: zo(-0.5, 0, -3.6), pose: "sit", grey: true, expr: heard ? "curious" : "calm", headTilt: heard ? 0 : -6, look: heard ? 1 : 0, earsDown: !heard });
-      if (id === 31) { const u = clamp01((t - t0) / (t1 - t0)); out.fx.push({ key: "leaf", cw: 128, ch: 128, draw: fxLeaf, x: zo(-0.1 + 0.3 * Math.sin(u * 7), 0, 0)[0], y: 2.6 - 1.9 * u, z: zo(0, 0, -2.6)[2], w: 0.12, h: 0.12, rot: u * 5 }); }
-      if (id === 32) add({ i: 12, o: VET, at: zo(0.6, 0, 0.35), expr: "whistle", look: -1, wave: 0.8 });
-      break;
-    }
-    case 33: {
-      const u = smooth((t - t0) / 1.6);
-      bear({ at: zo(lerp(-0.45, -0.15, u), 0, lerp(-3.4, -0.6, u)), pose: u < 1 ? "walk" : "lean", phase: (t * 1.5) % 1, grey: true, expr: u < 1 ? "curious" : "happy", facing: u < 1 ? 1 : 1, headTilt: u >= 1 ? 6 : 0 });
-      add({ i: 12, o: VET, at: zo(0.6, 0, 0.35), expr: u < 1 ? "whistle" : "relief", look: -1, wave: u >= 1 ? 0.3 : 0.8 });
-      if (u >= 1) out.fx.push({ key: "tear", cw: 60, ch: 64, draw: fxTear, x: zo(0.5, 0, 0)[0], y: 1.5 - ((t * 0.5) % 0.1), z: zo(0, 0, 0.5)[2], w: 0.03, h: 0.032 });
-      break;
-    }
-    case 34: {
-      const [dx] = shipOff(34, t), y = SHIP.deck, z = SHIP.z0 + 0.6;
-      bear({ at: d(1.0 + dx, y, z), cap: true, expr: "proud", pose: "wave", noBlob: true });
-      [-1.9, -0.9, 1.9, 2.8].forEach((o, q) => add({ i: 20 + q, o: soldierW(q), at: d(1.0 + dx + o, y, z + 0.1), expr: "grin", wave: q % 2 ? 1 : undefined, noBlob: true }));
-      break;
-    }
-    case 35: {
-      bear({ at: k(0.32, 1.6, 0.05), bronze: true, pose: "walk", phase: 0.3, expr: "calm", blink: 0, facing: 1, noBlob: true });
-      add({ i: 13, o: BRONZE, at: k(-0.48, 1.6, 0.12), mode: "stroll", phase: 0.3, expr: "smile", blink: 0, facing: 1, skin: undefined, noBlob: true } as Spec);
-      break;
-    }
+    case 37: add({ i: 1, o: VIRG_OLD, at: fm(13.85, 0.02, -1.15), mode: "sit", expr: "stern", look: 1 }); morse(fm(14.35, 0.35, -0.85)); break;
+    case 38: { const u = Math.round(((t - t0) / 3) * 30) / 30; out.fx.push({ key: `motes|${u}`, cw: 400, ch: 600, draw: (q) => fxMotes(q, u), x: OF[0] + 1.0, y: 1.5, z: OF[2] - 0.6, w: 1.4, h: 2.1, soft: true }); break; }
+    case 40: { const off = t > W(220) ? (t - W(220)) * 1.2 : 0;
+      add({ i: 1, o: VIRG, at: vd(-off, 0, 0), mode: off > 0 ? "stroll" : "stand", phase: step(1.8), expr: [[0, "smile_closed"], [W(216), "smile"]], headTilt: t > W(217) && t < W(219) ? 10 : 0 }); break; }
   }
   return out;
 };
-void lerp; void INK; void fxPuff; void W; void easeOut; void fxSplash; void fxShadow; void mix; void vodkaBottle; void PK; void CS; void bodySide; void DK;

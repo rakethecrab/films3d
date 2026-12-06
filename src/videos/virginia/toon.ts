@@ -18,7 +18,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
-  build?: Build; pockets?: boolean; scarf?: boolean; patch?: boolean; brows?: string; age?: "old";
+  build?: Build; pockets?: boolean; scarf?: boolean; patch?: boolean; brows?: string; age?: "old"; scarfCol?: string; woodLeg?: boolean; coatBelt?: string;
 };
 type P2 = [number, number];
 
@@ -579,7 +579,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (o.dress) {
     for (const side of [-1, 1]) {
       const fx = 300 + side * 12 * u, fy = sole - 4 * u;
-      p.stroke([[fx, sole - 0.4 * HH], [fx + side * u, fy]], legW, legCol);
+      if (o.woodLeg && side === 1) { // Cuthbert: honey wood shin, brass-buckled strap, hinged ankle
+        p.band([[fx, sole - 0.4 * HH], [fx + side * u, fy - 4 * u]], "#C68E4E", legW * 1.9, 1.6 * u, "round");
+        p.dot(fx + side * u, fy - 5 * u, 3.4 * u, "#8a5a2e");
+      } else p.stroke([[fx, sole - 0.4 * HH], [fx + side * u, fy]], legW, legCol);
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
     }
   } else {
@@ -684,18 +687,19 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.poly([[S[0] - 9 * u, S[1]], [S[0] + 9 * u, S[1]], [S[0] + 9 * u, S[1] + 5 * u], [S[0] - 9 * u, S[1] + 5 * u]], "#d4213d", 0); }
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
-    if (o.scarf) { // red-and-white knitted scarf: a collar band + one hanging end
+  }
+    if (o.scarf || o.scarfCol) { // red-and-white knitted scarf: a collar band + one hanging end
       const y0 = chin + 0.05 * HH, hw = 0.62 * T.a;
       const band: P2[] = [[tcx - hw, y0 - 7 * u], [tcx + hw, y0 - 7 * u], [tcx + hw * 0.95, y0 + 9 * u], [tcx - hw * 0.95, y0 + 9 * u]];
-      p.poly(band, "#d4213d", 2.2 * u);
-      p.clip(band, () => { for (let k = -4; k <= 4; k++) p.band([[tcx + k * 11 * u, y0 - 9 * u], [tcx + k * 11 * u + 4 * u, y0 + 11 * u]], "#f4f1ea", 4 * u, 0); });
+      p.poly(band, (o.scarfCol ?? "#d4213d"), 2.2 * u);
+      if (!o.scarfCol) p.clip(band, () => { for (let k = -4; k <= 4; k++) p.band([[tcx + k * 11 * u, y0 - 9 * u], [tcx + k * 11 * u + 4 * u, y0 + 11 * u]], "#f4f1ea", 4 * u, 0); });
       p.poly(band, null, 2.2 * u);
       const ex = tcx + 0.28 * T.a * (facing || 1), end: P2[] = [[ex - 7 * u, y0 + 6 * u], [ex + 7 * u, y0 + 6 * u], [ex + 9 * u, y0 + 0.32 * HH], [ex - 5 * u, y0 + 0.32 * HH]];
-      p.poly(end, "#d4213d", 2.2 * u);
-      p.clip(end, () => { for (let k = 1; k < 5; k++) p.band([[ex - 12 * u, y0 + k * 0.065 * HH], [ex + 12 * u, y0 + k * 0.065 * HH]], "#f4f1ea", 3.5 * u, 0); });
+      p.poly(end, (o.scarfCol ?? "#d4213d"), 2.2 * u);
+      if (!o.scarfCol) p.clip(end, () => { for (let k = 1; k < 5; k++) p.band([[ex - 12 * u, y0 + k * 0.065 * HH], [ex + 12 * u, y0 + k * 0.065 * HH]], "#f4f1ea", 3.5 * u, 0); });
       p.poly(end, null, 2.2 * u);
     }
-  }
+    if (dress && o.coatBelt) p.band([[300 - 0.42 * W, chin + 0.42 * HH], [300 + 0.42 * W, chin + 0.42 * HH]], o.coatBelt, 0.07 * HH, 1.8 * u);
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {
     drawArm(a);
