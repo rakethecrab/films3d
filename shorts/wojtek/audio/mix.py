@@ -102,11 +102,11 @@ k0, k1 = int((W(139) + 0.1) * SR), int((W(140) + 0.45) * SR)
 ramp = np.ones(N, np.float32); ramp[k0:k1] = 0.25
 out *= ramp[:, None]
 
-out += polish(voice, SR)
+out += db(-3.0) * polish(voice, SR)  # user: voice too loud
 peak = np.abs(out).max(); out /= max(1.0, peak / 0.97)
 print("bed floor ok:", bed_floor_ok(out, SR))
 tmp = os.path.join(HERE, "mix_raw.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=out.astype(np.float32).tobytes(), check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", MASTER_AF, "-ar", str(SR), "-t", f"{TOTAL:.4f}", os.path.join(HERE, "mix.wav")], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", MASTER_AF.replace("I=-14", "I=-16"), "-ar", str(SR), "-t", f"{TOTAL:.4f}", os.path.join(HERE, "mix.wav")], check=True)
 os.remove(tmp)
 print("mix.wav", TOTAL, "s")

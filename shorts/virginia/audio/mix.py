@@ -94,11 +94,11 @@ fx("steps", W(220), -18, fade_out=0.8, max_len=2.5)
 # end card: the subscribe pill is tapped 42 frames before the end
 fx("tap", TOTAL - 42 / 30, -14)
 
-out += voice  # voice.wav is already warmed + polished (voice build)
+out += db(-3.0) * voice  # voice.wav is already warmed + polished (voice build)  # user: voice too loud
 peak = np.abs(out).max(); out /= max(1.0, peak / 0.97)
 print("bed floor ok:", bed_floor_ok(out, SR))
 tmp = os.path.join(HERE, "mix_raw.wav")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", tmp], input=out.astype(np.float32).tobytes(), check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", MASTER_AF, "-ar", str(SR), "-t", f"{TOTAL:.4f}", os.path.join(HERE, "mix.wav")], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", MASTER_AF.replace("I=-14", "I=-16"), "-ar", str(SR), "-t", f"{TOTAL:.4f}", os.path.join(HERE, "mix.wav")], check=True)
 os.remove(tmp)
 print("mix.wav", TOTAL, "s")

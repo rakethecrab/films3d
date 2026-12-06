@@ -55,12 +55,12 @@ export const layersAt = (f: number): Layer[] => {
   for (const [k, tr] of Object.entries(TRANS)) {
     const id = Number(k), s = SHOTS[id - 1];
     if (!s || id < 2) continue;
-    const n = tr.n ?? 6, f0 = s.a - Math.floor(n / 2);
+    const n = tr.n ?? 10, f0 = s.a - Math.floor(n / 2);
     if (f < f0 || f >= f0 + n) continue;
     const u = smooth((f - f0 + 0.5) / n), d = tr.dir;
-    if (tr.kind === "slide") return [{ id: id - 1, alpha: 1, x: -d * u, blur: 0 }, { id, alpha: 1, x: d * (1 - u), blur: 0 }];
-    const bl = 26 * Math.sin(Math.PI * u);
-    return [{ id: id - 1, alpha: 1, x: -d * 0.6 * u, blur: bl }, { id, alpha: u > 0.5 ? 1 : 0, x: d * 0.6 * (1 - u), blur: bl }];
+    // soft dissolve (no slides or whips: fast full-frame motion strobes on the eye)
+    void d;
+    return [{ id: id - 1, alpha: 1, x: 0, blur: 0 }, { id, alpha: u, x: 0, blur: 0 }];
   }
   return [{ id: shotAt(f).id, alpha: 1, x: 0, blur: 0 }];
 };
@@ -117,7 +117,13 @@ const keyed = (keys: Key[], t: number): Cam => {
   for (let i = 1; i < keys.length; i++) {
     const k = keys[i];
     if (t < k.t) break;
-    const u = k.dur ? (k.ease ?? glide)((t - k.t) / k.dur) : 1;
+    // speed cap: no glide faster than 22 % of the viewing distance per second (camera), 35 % (aim) or 18 deg/s (zoom), and
+    // always a smootherstep (no snap starts): fast moves strobe repeating detail back and forth at 30 fps
+    let dur = k.dur ?? 0;
+    if (dur) { const D = Math.max(0.5, Math.hypot(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]));
+      const dp = Math.hypot(k.pos[0] - pos[0], k.pos[1] - pos[1], k.pos[2] - pos[2]), dl = Math.hypot(k.look[0] - look[0], k.look[1] - look[1], k.look[2] - look[2]);
+      dur = Math.max(dur, 0.8, dp / (0.22 * D), dl / (0.35 * D), Math.abs((k.fov ?? fov) - fov) / 18); }
+    const u = dur ? glide((t - k.t) / dur) : 1;
     pos = lerp3(pos, k.pos, u); look = lerp3(look, k.look, u); fov = lerp(fov, k.fov ?? fov, u); roll = lerp(roll, k.roll ?? roll, u);
   }
   return { pos, look, fov, roll: (roll * Math.PI) / 180 };

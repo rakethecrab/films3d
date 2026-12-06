@@ -44,3 +44,6 @@ and register the new composition in `src/Root.tsx`. The story in story.ts / worl
 - Check props near characters: nothing intersecting (bear in a table, tables overlapping), no stray specks on characters.
 - Cameras stay inside interior walls; keep the camera low enough (the user often asks to pull it down).
 - Always send a contact sheet before a full render; change shots without re-rendering everything (`scripts/shots.py`).
+- No slide or whip transitions: fast full-frame motion strobes ("flickers back and forth"). Use 10-frame dissolves.
+- Camera glides are speed-capped in `keyed()` (22 % of the viewing distance per second, aim 35 %, zoom 18 deg/s) and always smootherstep; no snap zooms.
+- Voice sits 3 dB lower than v2 (user: too loud); master at -16 LUFS.
