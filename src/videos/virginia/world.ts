@@ -558,7 +558,7 @@ export class World {
     const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light];
     setLight(s.light);
     const c = camAt(id, f);
-    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); void c.roll; // no camera tilt (user: reads as shaking)
     const inside = INTERIOR.has(s.set);
     cam.fov = c.fov; cam.near = inside ? 0.04 : 0.1; cam.far = 3000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);

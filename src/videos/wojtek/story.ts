@@ -113,13 +113,13 @@ const keyed = (keys: Key[], t: number): Cam => {
     const u = dur ? glide((t - k.t) / dur) : 1;
     pos = lerp3(pos, k.pos, u); look = lerp3(look, k.look, u); fov = lerp(fov, k.fov ?? fov, u); roll = lerp(roll, k.roll ?? roll, u);
   }
-  return { pos, look, fov, roll: (roll * Math.PI) / 180 };
+  return { pos, look, fov, roll: 0 * roll /* user: no tilting, it reads as shaking */ };
 };
 const ts = (i: number) => SHOTS[i - 1].a / FPS;
 /** a locked shot with a slow push-in: the camera travels `k` (default 10 %) of the way toward `look` over the shot */
 export const pushIn = (id: number, t: number, pos: V3, look: V3, fov = 45, roll = 0, k = 0.1): Cam => {
   const s = SHOTS[id - 1], u = clamp01((t - s.a / FPS) / Math.max(0.1, (s.b - s.a) / FPS)), e = k * (u * u * (3 - 2 * u) * 0.35 + u * 0.65);
-  return { pos: lerp3(pos, look, e), look, fov, roll: (roll * Math.PI) / 180 };
+  return { pos: lerp3(pos, look, e), look, fov, roll: 0 * roll /* user: no tilting, it reads as shaking */ };
 };
 
 export const camAt = (id: number, f: number): Cam => {

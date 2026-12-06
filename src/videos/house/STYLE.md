@@ -47,3 +47,4 @@ and register the new composition in `src/Root.tsx`. The story in story.ts / worl
 - No slide or whip transitions: fast full-frame motion strobes ("flickers back and forth"). Use 10-frame dissolves.
 - Camera glides are speed-capped in `keyed()` (22 % of the viewing distance per second, aim 35 %, zoom 18 deg/s) and always smootherstep; no snap zooms.
 - Voice sits 3 dB lower than v2 (user: too loud); master at -16 LUFS.
+- **No camera roll/tilt at all.** Animated dutch tilts (even ±2°) read as the whole frame shaking (user, Wojtek).
