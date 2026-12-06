@@ -233,7 +233,7 @@ export class World {
   // ---------------- the market square in daylight (MK) ----------------
   private buildMarket(b: Batch) {
     const o = MK;
-    b.add(ground(o[0] - 40, o[0] + 40, o[2] - 30, o[2] + 20, 0, 4), lam("cobD", () => ({ map: cobbleHD("day", "#b4aa98", "#7a7266", "#d8cfbc") })));
+    b.add(ground(o[0] - 40, o[0] + 40, o[2] - 30, o[2] + 20, 0, 2.2), lam("cobD", () => ({ map: cobbleHD("day", "#b4aa98", "#7a7266", "#d8cfbc") })));
     macro(b, o[0], o[2], "#5a5244", 60);
     const C = [["#d9c6a0", "#3a6a5a"], ["#e2b98c", "#6a4a3a"], ["#cfc3a8", "#4a5a7a"], ["#e6d2b2", "#7a3a32"], ["#c9b48a", "#3a5a4a"]];
     for (let k = 0; k < 12; k++) { const x = o[0] - 33 + k * 6, h = 10 + (k * 5) % 4, ci = k % 5;
@@ -361,7 +361,6 @@ export class World {
     this.form.position.set(o[0] + 0.1, 0.975, o[2] - 0.75); this.form.receiveShadow = true; this.root.add(this.form);
     this.paper = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.48).rotateX(-Math.PI / 2), this.formMats[1]);
     this.paper.position.set(o[0] + 0.1, 0.975, o[2] - 0.75); this.root.add(this.paper);
-    chair(b, o[0] + 0.5, o[2] + 0.35, col("#6a4430"), 0.7, Math.PI); // her chair
     b.add(box(o[0], 0.6, o[2] - 1.95, 0.8, 1.2, 0.2), col("#3a2a20")); b.add(box(o[0], 1.5, o[2] - 2.0, 0.9, 1.0, 0.16), col("#5a2a20")); // his high-back chair
     for (const y of [0.4, 0.9, 1.4, 1.9, 2.4]) { books(b, o[0] - 2.8, o[0] - 0.6, y, o[2] - 3.05, y * 7); books(b, o[0] + 0.6, o[0] + 2.8, y, o[2] - 3.05, y * 9); }
     b.add(cyl(0.025, 0.025, 2.4, 8).translate(o[0] - 2.5, 1.2, o[2] - 2.6), col("#c9a85a"));

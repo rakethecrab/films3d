@@ -134,12 +134,12 @@ export const camAt = (id: number, f: number): Cam => {
   const A = (o: V3) => (x: number, y: number, z: number) => at(o, x, y, z);
   const ly = A(LY), mk = A(MK), py = A(PY), fm = A(FM), bc = A(BC), fo = A(FO), of = A(OF), tr = A(TR), gs = A(GS), cf = A(CF), rm = A(RM), mh = A(MH), ld = A(LD), fr = A(FR), vd = A(VD);
   switch (id) {
-    case 1: { const [vx, vz] = vLyon(t); return { pos: ly(vx - 0.9, 0.55, vz + 2.6), look: ly(vx - 0.2, 1.25, vz - 1.5), fov: 48, roll: (2 * Math.PI) / 180 }; } // low tracking, she hurries at us
+    case 1: { const [vx, vz] = vLyon(t); return { pos: ly(vx - 1.2, 0.75, vz + 4.4), look: ly(vx - 0.3, 1.35, vz - 2.0), fov: 44, roll: (2 * Math.PI) / 180 }; } // low tracking, she hurries at us
     case 2: { const [vx, vz] = vLyon(t); return { pos: ly(vx - 0.55, 0.28, vz + 1.05), look: ly(vx + 0.05, 0.22, vz - 0.1), fov: 42, roll: 0 }; } // her feet: one shoe, one wooden ankle
     case 3: return P(id, t, ly(1.6, 1.45, 2.3), ly(3.75, 1.35, 0), 40, -2, 0.12); // pressed flat in the doorway
     case 4: return P(id, t, ly(2.5, 1.25, 1.5), ly(3.8, 0.95, 0.05), 40, 2, 0.12); // the tap on Cuthbert
     case 5: return P(id, t, fo(1.2, 1.4, 6.5), fo(0, 0.5, 0), 44, 0, 0.12); // sepia memory: the forest at dawn, the rifle in the leaves
-    case 6: return P(id, t, of(2.2, 1.3, 2.1), of(-0.1, 1.0, -1.0), 44, -2, 0.1); // hopeful, sliding the application across the giant desk
+    case 6: return P(id, t, of(2.6, 1.3, -0.2), of(-0.1, 1.0, -0.7), 46, -2, 0.1); // hopeful, sliding the application across the giant desk
     case 7: return P(id, t, of(0.55, 0.62, 0.95), of(0, 1.5, -1.8), 46, 2, 0.12); // low angle: the official peers down
     case 8: return P(id, t, of(0.45, 1.8, 0.05), of(0.1, 0.95, -0.75), 40, -2, 0.12); // the REJECTED stamp
     case 9: return P(id, t, tr(0.4, 1.25, 1.15), tr(-0.35, 1.05, -0.6), 46, -2, 0.1); // night train, rain on the window

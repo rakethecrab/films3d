@@ -1,0 +1,118 @@
+{
+ "positive_global_styles": [
+  "orchestral cartoon score",
+  "1940s spy film flavour",
+  "whimsical documentary",
+  "instrumental"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "singing",
+  "lyrics",
+  "edm",
+  "rock drums"
+ ],
+ "sections": [
+  {
+   "section_name": "rainy night chase",
+   "positive_local_styles": [
+    "tense spy pizzicato strings",
+    "sneaky",
+    "rain mood",
+    "minor key",
+    "1940s noir"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 5980,
+   "lines": []
+  },
+  {
+   "section_name": "rejected",
+   "positive_local_styles": [
+    "stern low strings",
+    "then hopeful clarinet",
+    "restrained",
+    "1940s"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 10320,
+   "lines": []
+  },
+  {
+   "section_name": "hunted",
+   "positive_local_styles": [
+    "suspense",
+    "low strings ostinato",
+    "ticking clock pulse",
+    "soft heartbeat timpani",
+    "building tension"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 16920,
+   "lines": []
+  },
+  {
+   "section_name": "pyrenees",
+   "positive_local_styles": [
+    "big wintry orchestral climb",
+    "soaring strings",
+    "horns",
+    "determined",
+    "epic but gentle"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 8580,
+   "lines": []
+  },
+  {
+   "section_name": "eliminated",
+   "positive_local_styles": [
+    "comic orchestral sting",
+    "playful bassoon",
+    "pizzicato",
+    "deadpan comedy"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 5780,
+   "lines": []
+  },
+  {
+   "section_name": "goats",
+   "positive_local_styles": [
+    "sly playful spy theme",
+    "pizzicato and clarinet",
+    "sneaky but cheerful",
+    "light percussion"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 9400,
+   "lines": []
+  },
+  {
+   "section_name": "medal",
+   "positive_local_styles": [
+    "proud brass fanfare",
+    "warm strings",
+    "ending on one warm sustained major chord",
+    "noble"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 7487,
+   "lines": []
+  }
+ ]
+}
