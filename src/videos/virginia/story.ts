@@ -148,8 +148,8 @@ export const camAt = (id: number, f: number): Cam => {
     case 6: return P(id, t, of(0.95, 1.3, 1.7), of(0.1, 1.05, -0.7), 46, -2, 0.1); // hopeful, sliding the application across the giant desk
     case 7: return P(id, t, of(0.55, 0.62, 0.95), of(0, 1.5, -1.8), 46, 2, 0.12); // low angle: the official peers down
     case 8: return P(id, t, of(0.45, 1.8, 0.05), of(0.1, 0.95, -0.75), 40, -2, 0.12); // the REJECTED stamp
-    case 9: return P(id, t, tr(0.4, 1.25, 1.15), tr(-0.35, 1.05, -0.6), 46, -2, 0.1); // night train, rain on the window
-    case 10: return P(id, t, tr(0.15, 1.4, 0.55), tr(-0.35, 0.85, -0.35), 42, 2, 0.12); // the satchel: press card over the radio
+    case 9: return P(id, t, tr(0.45, 1.3, 1.3), tr(-0.3, 1.05, -0.5), 56, -2, 0.06); // night train, rain on the window
+    case 10: return P(id, t, tr(0.25, 1.45, 0.95), tr(-0.35, 0.95, -0.3), 50, 2, 0.08); // the satchel: press card over the radio
     case 11: return keyed([ // the poster wall, fast push
       { t: t0, pos: gs(0.8, 1.6, 2.7), look: gs(-0.7, 1.5, -2.2), fov: 46, roll: -2 },
       { t: t0 + 0.05, dur: 1.6, ease: easeOut, pos: gs(-0.2, 1.55, 0.4), look: gs(-0.75, 1.5, -2.2), fov: 44, roll: 1 },

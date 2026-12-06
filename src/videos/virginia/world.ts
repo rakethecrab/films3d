@@ -378,7 +378,7 @@ export class World {
     const cm = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.2), new THREE.MeshBasicMaterial({ map: this.country, fog: false }));
     cm.position.set(o[0], 1.45, o[2] - 2.2); cm.layers.set(NOINK); this.root.add(cm);
     const rain = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.95), new THREE.MeshBasicMaterial({ map: rainGlassHD(), transparent: true, depthWrite: false }));
-    rain.position.set(o[0], 1.425, o[2] - 1.02); rain.layers.set(NOINK); this.root.add(rain);
+    void rain; // no rain (user)
     const up = col("#2e5a4a");
     for (const [z, d] of [[-0.62, 1], [1.02, -1]] as const) { b.add(box(o[0], 0.24, o[2] + z, 2.3, 0.48, 0.6), up); b.add(box(o[0], 0.78, o[2] + z - d * 0.27, 2.3, 0.6, 0.12), up);
       b.add(box(o[0], 1.07, o[2] + z - d * 0.27, 2.3, 0.05, 0.16), col("#c9a85a")); for (let k = 0; k < 3; k++) b.add(box(o[0] - 0.75 + k * 0.75, 0.82, o[2] + z - d * 0.2, 0.03, 0.5, 0.1), col("#1e3a30")); }

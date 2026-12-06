@@ -454,13 +454,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------- the mountain hut ----------------
     case 25: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: [[0, "neutral"], [W(136), "smile_closed"]], look: -1, headTilt: -6 }); morse(mh(0.3, 1.05, -0.92)); break;
     case 26: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: "smile_closed", look: 1 });
-      typed(mh(0.1, 1.62, -0.6), ["CUTHBERT BEING", "TIRESOME BUT", "I CAN COPE."], W(138) - 0.1, 14, 0.55); break;
+      typed(mh(0.18, 1.62, -0.75), ["CUTHBERT BEING", "TIRESOME BUT", "I CAN COPE."], W(138) - 0.1, 14, 0.4); break;
     case 30: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: [[0, "shock"], [W(161), "laugh"]], tilt: t > W(161) ? 8 + 4 * Math.sin(t * 9) : 0 }); break;
     // ---------------- London ----------------
     case 27: case 28: case 29:
       add({ i: 7, o: OPERATOR, at: ld(-0.2, 0.22, -1.55), mode: "sit", expr: id === 27 ? [[0, "neutral"], [W(149), "nervous"]] : id === 28 ? "nervous" : "stern", look: id === 28 ? 1 : 0, headTilt: id === 27 && t > W(149) ? 8 : 0 });
       add({ i: 8, o: LOFFICER, at: ld(0.6, 0, -1.8), expr: id === 28 ? "stern" : "neutral", wave: id === 28 ? (t < W(154) ? 0.2 : 1) : undefined, look: -1, headTilt: id === 28 && t < W(154) ? 10 : 0 });
-      if (id === 29) typed(ld(-0.2, 1.95, -0.9), ["IF CUTHBERT", "TIRESOME, HAVE", "HIM ELIMINATED."], W(156), 13, 0.62);
+      if (id === 29) typed(ld(-0.15, 1.8, -0.9), ["IF CUTHBERT", "TIRESOME, HAVE", "HIM ELIMINATED."], W(156), 13, 0.55);
       break;
     // ---------------- the beach ----------------
     case 32: add({ i: 1, o: VIRG, at: bc(0.3, 0, lerp(-3.3, -2.3, smooth((t - t0) / 1.4))), mode: "stroll", phase: step(1.6), expr: "stern" });
@@ -481,7 +481,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 37: add({ i: 1, o: VIRG_OLD, at: fm(13.85, 0.02, -1.15), mode: "sit", expr: "stern", look: 1 }); morse(fm(14.35, 0.35, -0.85)); break;
-    case 38: { add({ i: 2, o: { ...OFFICIAL, hair: "#9a9a9a", moustache: "#9a9a9a", brows: "#8a8a8a" }, at: of(-0.15, 0.08, -1.8), mode: "sit", expr: t > W(201) ? "shock" : "nervous", look: 1 });
+    case 38: { add({ i: 2, o: { ...OFFICIAL, hair: "#9a9a9a", moustache: "#9a9a9a", brows: "#8a8a8a" }, at: of(-0.15, 0.32, -1.8), mode: "sit", expr: t > W(201) ? "shock" : "nervous", look: 1 });
       const u = Math.round(((t - t0) / 3) * 30) / 30; out.fx.push({ key: `motes|${u}`, cw: 400, ch: 600, draw: (q) => fxMotes(q, u), x: OF[0] + 1.0, y: 1.5, z: OF[2] - 0.6, w: 1.4, h: 2.1, soft: true }); break; }
     case 40: { const off = t > W(220) ? (t - W(220)) * 1.2 : 0;
       add({ i: 1, o: VIRG, extra: ["medal", medalPin], at: vd(-off, 0, 0), mode: off > 0 ? "stroll" : "stand", phase: step(1.8), expr: [[0, "smile_closed"], [W(216), "smile"]], headTilt: t > W(217) && t < W(219) ? 10 : 0 }); break; }
