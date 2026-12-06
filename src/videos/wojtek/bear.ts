@@ -8,7 +8,7 @@ export const FUR = "#A87A4F", BELLY = "#D8B58A", PAW = "#6B4A2E", NOSE = "#3B2A2
 const WHITE = "#ffffff", MOUTH = "#5a1e28", TONGUE = "#e86e78";
 const SH: [number, number, number] = [0.7, 0.68, 0.78];
 
-export type BearPose = "stand" | "walk" | "sit" | "carry" | "bottle" | "salute" | "tub" | "curl" | "beer" | "wrestle" | "wave" | "lean";
+export type BearPose = "stand" | "walk" | "sit" | "carry" | "bottle" | "salute" | "tub" | "curl" | "beer" | "wrestle" | "wave" | "lean" | "shell";
 export type BearExpr = "happy" | "curious" | "sheepish" | "proud" | "bliss" | "surprised" | "sleep" | "effort" | "calm" | "sad" | "drink";
 export type BearOpts = {
   pose?: BearPose; expr?: BearExpr; cub?: boolean; phase?: number; blink?: number; look?: number; facing?: number;
@@ -30,6 +30,9 @@ const taper = (p: Pen, a: P2, b: P2, wa: number, wb: number, col = INK) => {
 
 /** the 25-pounder ammunition crate (front face), centred on (x, y), w x h */
 export const crate = (p: Pen, x: number, y: number, w: number, h: number, ol = 6) => {
+  const dpt = 0.22 * h; // the lid seen from slightly above, so it reads as a box
+  p.poly([[x - w / 2, y - h / 2], [x - w / 2 + dpt * 0.6, y - h / 2 - dpt], [x + w / 2 + dpt * 0.6, y - h / 2 - dpt], [x + w / 2, y - h / 2]], "#b38b58", ol);
+  p.poly([[x + w / 2, y - h / 2], [x + w / 2 + dpt * 0.6, y - h / 2 - dpt], [x + w / 2 + dpt * 0.6, y + h / 2 - dpt], [x + w / 2, y + h / 2]], "#7d5b33", ol);
   p.poly([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], "#9a7444", ol);
   for (const k of [-0.25, 0.25]) p.stroke([[x - w / 2, y + k * h], [x + w / 2, y + k * h]], ol * 0.5, "#6e512c");
   p.poly([[x - w / 2, y - h / 2], [x - w / 2 + 0.1 * w, y - h / 2], [x - w / 2 + 0.1 * w, y + h / 2], [x - w / 2, y + h / 2]], "#7d5b33", ol * 0.6);
@@ -106,9 +109,11 @@ export const bearFront = (p: Pen, o: BearOpts) => {
   const sw = walking ? Math.sin(two * phase) : 0;
   let cratePos: P2 | null = null;
   if (pose === "carry") {
-    const k = lift, cy = bTop + 140 - k * (140 + R * 1.9), cw = cub ? 160 : 230;
+    const k = lift, cy0 = bcy + 30, cy = cy0 - k * (cy0 - (hc[1] - R * 1.75)), cw = cub ? 170 : 270;
     cratePos = [300, cy];
-    for (const s of [-1, 1]) { const a = S(s), b: P2 = [300 + s * cw * 0.5, cy + 10]; arms.push({ a, k: [a[0] + s * (60 - 20 * k), (a[1] + b[1]) / 2 + 10], b, front: k < 0.5 }); }
+    for (const s of [-1, 1]) { const a = S(s), b: P2 = [300 + s * (cw * 0.5 + 6), cy + 4]; arms.push({ a, k: [a[0] + s * (70 - 25 * k), (a[1] + b[1]) / 2 + 10], b, front: k < 0.5 }); }
+  } else if (pose === "shell") {
+    for (const s of [-1, 1]) { const a = S(s), b: P2 = s < 0 ? [300 - 70, bcy + 70] : [300 + 80, bcy - 70]; arms.push({ a, k: [a[0] + s * 50, a[1] + 60], b, front: true }); }
   } else if (pose === "bottle") {
     for (const s of [-1, 1]) { const a = S(s), b: P2 = s < 0 ? [hc[0] + R * 0.38, hc[1] + R * 0.22] : [hc[0] + R * 0.68, hc[1] + R * 0.02]; arms.push({ a, k: [a[0] + s * 40, a[1] + 40], b, front: true }); }
   } else if (pose === "beer") {
@@ -145,7 +150,7 @@ export const bearFront = (p: Pen, o: BearOpts) => {
     p.poly([[q[0] - 34, q[1] - 22], [q[0] + 30, q[1] - 30], [q[0] + 34, q[1] + 22], [q[0] - 30, q[1] + 30]], "#c2a878", ow * 0.6);
     for (const k of [-10, 8]) p.stroke([[q[0] - 20, q[1] + k - 6], [q[0], q[1] + k + 6], [q[0] + 20, q[1] + k - 6]], 7, "#f4f1ea");
   }
-  if (cratePos && lift < 0.5) { for (const m of arms) if (m.front) drawArm(m); crate(p, cratePos[0], cratePos[1], cub ? 160 : 230, cub ? 120 : 165, ow * 0.6); }
+  if (cratePos && lift < 0.5) { crate(p, cratePos[0], cratePos[1], cub ? 170 : 270, cub ? 125 : 190, ow * 0.6); for (const m of arms) if (m.front) drawArm(m); }
   // ---- head ----
   const neck: P2 = [300, bTop + 20];
   p.rot = headTilt || tilt ? [rad(headTilt + tilt), neck[0], neck[1]] : null;
@@ -171,8 +176,13 @@ export const bearFront = (p: Pen, o: BearOpts) => {
   // ---- arms in front ----
   if (pose === "bottle") vodkaBottle(p, hc[0] + R, hc[1] - R * 0.25, -122, R * 1.15, ow * 0.55);
   if (pose === "beer") beerBottle(p, hc[0] + 118, hc[1] + R * 1.02, -56, R * 1.05, ow * 0.55);
+  if (pose === "shell") { // a big brass artillery shell held across the chest
+    const g = p.g; g.save(); g.translate(300, bcy); g.rotate(-0.75);
+    p.poly([[-34, -120], [34, -120], [34, 110], [-34, 110]], "#d6ad42", ow * 0.7); p.poly([[-34, -120], [34, -120], [0, -200]], "#b8892c", ow * 0.7);
+    p.band([[-34, 80], [34, 80]], "#8a6a2a", 16, 3); p.stroke([[-18, -100], [-18, 60]], 8, "rgba(255,245,200,0.6)"); g.restore();
+  }
   for (const m of arms) if (m.front && !(cratePos && lift < 0.5)) drawArm(m);
-  if (cratePos && lift >= 0.5) crate(p, cratePos[0], cratePos[1], cub ? 160 : 230, cub ? 120 : 165, ow * 0.6);
+  if (cratePos && lift >= 0.5) crate(p, cratePos[0], cratePos[1], cub ? 170 : 270, cub ? 125 : 190, ow * 0.6);
   if (o.bubbles) for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI - Math.PI, r = 16 + (i % 3) * 9;
     p.ell(hc[0] + Math.cos(a) * R * 0.9, hc[1] - R * 0.75 + Math.sin(a) * R * 0.25, r, r * 0.9, "#f4faff", 3);

@@ -106,3 +106,16 @@ export const monasteryTex = () => ctex("monastery", 1024, 512, (g, r) => {
   for (let i = 0; i < 80; i++) { g.fillStyle = jit(r, "#d8ccb4", 0.1); g.fillRect(U(r, 0, 1024), U(r, 0, 512), U(r, 20, 80), U(r, 10, 30)); }
   for (let x = 40; x < 1024; x += 70) for (const y of [120, 300]) { g.fillStyle = "#3a3430"; g.fillRect(x, y, 30, 60); }
 });
+/** outdoor ground with visible detail at 8 m tiles: broad tone patches, blotches, pebbles, tufts, tyre ruts */
+export const groundHD = (key: string, base: string, dark: string, light: string, tuft = "#8a8a4a", ruts = false) => ctex("ground" + key, 1024, 1024, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? dark : light; g.globalAlpha = 0.18; const x = U(r, 0, 1024), y = U(r, 0, 1024), rx = U(r, 80, 260), ry = U(r, 50, 160);
+    for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, U(r, 0, 3), 0, 7); g.fill(); } }
+  g.globalAlpha = 0.45;
+  for (let i = 0; i < 500; i++) { g.fillStyle = jit(r, i % 3 ? base : dark, 0.12, 5, 0.12); g.beginPath(); g.ellipse(U(r, 0, 1024), U(r, 0, 1024), U(r, 6, 34), U(r, 3, 12), U(r, 0, 3), 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 220; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024), s = U(r, 3, 9); g.fillStyle = jit(r, dark, 0.15); g.beginPath(); g.ellipse(x, y + 2, s, s * 0.7, 0, 0, 7); g.fill(); g.fillStyle = jit(r, light, 0.1); g.beginPath(); g.ellipse(x - 1, y - 1, s * 0.8, s * 0.55, 0, 0, 7); g.fill(); }
+  g.strokeStyle = tuft; g.lineWidth = 3;
+  for (let i = 0; i < 60; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024); for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + U(r, -10, 10), y - U(r, 8, 20)); g.stroke(); } }
+  if (ruts) { g.fillStyle = dark; g.globalAlpha = 0.35; for (const y of [300, 360, 660, 720]) g.fillRect(0, y, 1024, 22); g.globalAlpha = 1; }
+});

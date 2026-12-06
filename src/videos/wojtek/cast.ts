@@ -357,16 +357,8 @@ const fxPen = (p: Pen) => { p.poly([[28, 10], [52, 10], [54, 230], [26, 230]], "
 /** the company badge: gold circle, a brown bear upright carrying a large shell (600 x 600) */
 const fxBadge = (p: Pen) => {
   p.ell(300, 300, 280, 280, "#d9a93a", 14); p.ell(300, 300, 236, 236, "#f2e2b0", 10); p.ell(300, 300, 262, 262, null, 5);
-  const B = "#6b4a2e";
-  p.ell(300, 380, 92, 118, B, 9);                                        // body
-  p.ell(268, 492, 34, 22, B, 8); p.ell(334, 492, 34, 22, B, 8);          // feet
-  p.ell(312, 222, 66, 60, B, 9);                                         // head
-  p.ell(270, 172, 22, 22, B, 8); p.ell(352, 172, 22, 22, B, 8);          // ears
-  p.ell(348, 238, 34, 22, "#a87a4f", 7); p.ell(370, 230, 10, 8, "#1c1612", 0); p.dot(318, 208, 7, "#1c1612");
-  const g = p.g; g.save(); g.translate(296, 360); g.rotate(-0.95);         // the shell, held across the chest
-  p.poly([[-26, -110], [26, -110], [26, 90], [-26, 90]], "#c9a13a", 8); p.poly([[-26, -110], [26, -110], [0, -170]], "#b0882c", 8); p.band([[-26, 60], [26, 60]], "#8a6a2a", 12, 3);
-  g.restore();
-  p.ell(236, 330, 26, 24, B, 8); p.ell(360, 396, 26, 24, B, 8);          // paws over the shell
+  const g = p.g; g.save(); g.translate(300 - 0.43 * 300, 300 - 0.43 * 600); g.scale(0.43, 0.43);
+  bearFront(new Pen(g), { pose: "shell", expr: "proud", blink: 0 }); g.restore();
 };
 /** gleam streak (512 x 128) */
 const fxGleam = (p: Pen) => { const g = p.g, gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,240,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 44, 512, 40); p.ell(256, 64, 26, 26, "#fffbe8", 0); };
@@ -414,6 +406,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       add({ i: 3, o: soldierW(0), at: r(-1.15, 0, -0.45), expr: "smile", look: 1, tilt: 6 });
       add({ i: 4, o: soldierW(1), at: r(1.2, 0, -0.35), expr: "smile_closed", look: -1, tilt: -6 });
       add({ i: 5, o: soldierW(2), at: r(0.15, 0, -1.0), expr: "smile", tilt: 3 });
+      for (const [q, x, z] of [[0, -6.5, -1.2], [1, -8, -0.6], [2, 6.2, -1.4], [3, 9.5, -1.0], [4, -12, -1.5]] as const)
+        add({ i: 50 + q, o: soldierW(q + 1), at: r(x, 0, z), expr: q % 2 ? "smile" : "neutral", mode: q === 1 ? "sit" : "stand", look: x < 0 ? 1 : -1 });
       const cp = [lerp(0.38, -0.36, ho), lerp(0.58, 0.66, ho) + 0.08 * Math.sin(ho * Math.PI), lerp(0.24, 0.48, ho)] as const;
       bear({ at: r(cp[0], cp[1], cp[2]), cub: true, scale: 0.3, pose: "sit", expr: ho > 0.9 ? "curious" : "happy", look: ho > 0.6 ? -1 : 0, noBlob: true, facing: ho > 0.6 ? -1 : 0 });
       for (let q = 0; q < 3; q++) still(out, `dust${q}`, 400, 400, (p) => fxSmoke(p, 0.5 + 0.1 * q, "226,200,160"), r(-6 + q * 7, 1.2, -6 - q), 7, 5, { soft: true });
@@ -440,12 +434,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       add({ i: 3, o: soldierW(0), at: c(-0.3, 0.1, 0.35), mode: "fall", expr: "laugh", roll: -0.5, noBlob: true });
       add({ i: 4, o: soldierW(1), at: c(-1.7, 0, -1.0), expr: "laugh", look: 1 });
       add({ i: 5, o: soldierW(3), at: c(1.75, 0, -0.9), expr: "laugh", look: -1, wave: 1 });
+      add({ i: 6, o: soldierW(2), at: c(-2.6, 0, -1.8), expr: "grin", look: 1 });
+      add({ i: 7, o: soldierW(4), at: c(-0.5 + 0.8 * (t - t0), 0, -6.5), mode: "stroll", phase: (t * 1.8) % 1, expr: "smile" });
       fx(out, t, W(48) + 0.05, 0.9, "sand", 300, 300, (p, u) => fxDust(p, u), c(-0.2, 0.35, 0.5), 1.4, 1.4, 10, true);
       break;
     }
     case 8: {
       bear({ at: c(3.15, 0, 0.2), scale: 1.0, pose: "beer", expr: [[0, "drink"], [W(53) + 0.15, "bliss"]] });
       add({ i: 4, o: soldierW(1), at: c(4.05, 0, -0.35), expr: "laugh", prop: "beer", look: -1 });
+      add({ i: 5, o: soldierW(3), at: c(2.2, 0, -1.0), expr: "grin", prop: "beer", look: 1 });
+      add({ i: 7, o: soldierW(4), at: c(5.0 - 0.8 * (t - t0), 0, -5.5), mode: "stroll", phase: (t * 1.8) % 1, expr: "smile" });
       fx(out, t, W(51) - 0.05, 0.35, "pop", 500, 500, (p, u) => fxBurst(p, u, "#fff3b0", 8, 20, 160), c(3.5, 1.2, 0.35), 0.35, 0.35, 6);
       break;
     }
@@ -501,7 +499,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 17: {
       add({ i: 2, o: KEEPER, at: m(-1.8, 0, -1.08), mode: "sit", expr: "stern", look: 1 });
-      bear({ at: m(-0.45, 0, -0.95), cap: true, expr: "proud", facing: -1 });
+      bear({ at: m(0.25, 0, -1.25), cap: true, expr: "proud", facing: -1 });
       break;
     }
     case 18: {
@@ -517,8 +515,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 20: {
-      bear({ at: m(0.55, 0, -0.9), cap: true, pose: "salute", expr: "proud", headTilt: -3 });
-      add({ i: 2, o: KEEPER, at: m(-0.6, 0, -1.4), expr: "grin", look: 1 });
+      bear({ at: m(0.65, 0, -1.3), cap: true, pose: "salute", expr: "proud", headTilt: -3 });
+      add({ i: 2, o: KEEPER, at: m(-0.4, 0, -1.9), expr: "grin", look: 1 });
       break;
     }
     case 21: {
@@ -538,13 +536,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 23: {
-      for (let q = 0; q < 6; q++) add({ i: 40 + q, o: soldierW(q), at: s(-4 + q * 1.7, 0, -12 - q * 0.4), mode: "stroll", phase: (t * 1.6 + q * 0.37) % 1, expr: "stern" });
+      for (let q = 0; q < 8; q++) { const p = s(-5.5 + q * 1.3 + 0.4 * (t - t0), 0, 9 - q * 0.7); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.6 + q * 0.37) % 1, expr: q % 2 ? "stern" : "nervous" }); if (q % 2 === 0) carryCrate(p); }
       for (let q = 0; q < 4; q++) fx(out, t, t0 + 0.25 + q * 0.5, 1.4, `smk${q % 2}`, 400, 400, (p, u) => fxSmoke(p, u, "150,140,130"), s(-30 + q * 22, 14 + q * 4, -200 - q * 30), 40, 40, 14, true);
       for (let q = 0; q < 3; q++) fx(out, t, t0 + 0.2 + q * 0.6, 0.3, "flash", 500, 500, (p, u) => fxFlash(p, u), s(-20 + q * 24, 12 + q * 5, -210 - q * 25), 16, 16, 6);
       break;
     }
     case 24: {
-      for (let q = 0; q < 4; q++) { const p = s(-1.2 + q * 1.5, 0, -1 - q * 0.6); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.4 + q * 0.3) % 1, expr: q % 2 ? "nervous" : "scared", look: 0, tilt: 5 }); carryCrate(p); }
+      for (let q = 0; q < 5; q++) { const p = s(-3.0 + q * 1.3 + 0.5 * (t - t0), 0, 0.6 - q * 0.25); add({ i: 40 + q, o: soldierW(q), at: p, mode: "stroll", phase: (t * 1.4 + q * 0.3) % 1, expr: q % 2 ? "nervous" : "scared", look: 0, tilt: 5 }); carryCrate(p); }
       for (let q = 0; q < 3; q++) { const u = clamp01((t - t0 - q * 0.4) / 0.9); if (u > 0 && u < 1) out.fx.push({ key: "trail", cw: 512, ch: 64, soft: true, draw: fxTrail, x: s(-14 + 30 * u, 0, 0)[0], y: 12 + q * 2 + 2 * Math.sin(u * 3), z: s(0, 0, -8 - q * 3)[2], w: 6, h: 0.75 }); }
       fx(out, t, t0 + 0.6, 0.35, "flash", 500, 500, (p, u) => fxFlash(p, u), s(14, 6, -70), 10, 10, 6);
       break;
@@ -566,11 +564,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 28: {
       const u = lapse(t), trips = 3, ph = (u * trips) % 1, go = ph < 0.5, a = go ? ph * 2 : 2 - ph * 2;
-      const p = s(lerp(-3.2, 3.4, a), 0, lerp(0.3, -1.2, a));
+      const p = s(lerp(-3.0, 3.2, a), 0, lerp(0.7, 0.3, a));
       bear({ at: p, pose: "carry", lift: 0, phase: (t * 2.2) % 1, facing: go ? 1 : -1, expr: "happy" });
-      add({ i: 3, o: soldierW(0), at: s(0.4, 0, 1.45), expr: "laugh", wave: 1 });
-      add({ i: 4, o: soldierW(2), at: s(-1.9, 0, 1.2), expr: "grin", wave: 1 });
-      add({ i: 5, o: soldierW(1), at: s(4.6, 0, 0.2), expr: "smile", look: -1 });
+      add({ i: 3, o: soldierW(0), at: s(0.4, 0, 2.2), expr: "laugh", wave: 1 });
+      add({ i: 4, o: soldierW(2), at: s(-1.9, 0, 2.0), expr: "grin", wave: 1 });
+      add({ i: 5, o: soldierW(1), at: s(5.6, 0, 1.0), expr: "smile", look: -1, wave: 1 });
+      add({ i: 6, o: KEEPER, at: s(-4.2, 0, 1.6), expr: "grin", look: 1 });
       break;
     }
     case 29: {

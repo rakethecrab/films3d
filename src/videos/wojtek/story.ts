@@ -87,7 +87,7 @@ export const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1
 
 /** the troopship pulling away into the distance (shot 16, imagined) or sailing past (shot 34): [dx, dz] */
 export const shipOff = (id: number, t: number): [number, number] => {
-  if (id === 16) return [0, smooth((t - SHOTS[15].a / FPS - 0.2) / 2.6) * 70];
+  if (id === 16) return [0, smooth((t - SHOTS[15].a / FPS - 0.2) / 2.6) * 14];
   if (id === 34) return [-(t - SHOTS[33].a / FPS) * 1.6, 0];
   return [0, 0];
 };
@@ -161,16 +161,16 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0, pos: d(-6, 1.6, -1.6), look: d(-10, 0.9, 3.6), fov: 46, roll: 0 },
       { t: t0 + 0.05, dur: 3.2, pos: d(-3.8, 2.6, -6.5), look: d(-10, 1.0, 3.6), fov: 50, roll: 0 },
     ], t);
-    case 17: return P(id, t, m(-2.2, 1.6, 2.6), m(-1.2, 1.05, -0.6), 48, 2, 0.1); // typing; Wojtek at attention
+    case 17: return P(id, t, m(-2.0, 1.6, 2.8), m(-0.8, 1.1, -0.9), 48, 2, 0.1); // typing; Wojtek at attention
     case 18: return P(id, t, m(-1.6, 1.25, 0.25), m(-1.55, 0.85, -0.6), 36, -2, 0.12); // the serial number typed (insert)
     case 19: return P(id, t, m(-0.55, 1.35, 0.25), m(-0.5, 0.82, -0.45), 38, 2, 0.12); // the paybook stamped
-    case 20: return P(id, t, m(0.2, 1.75, 1.6), m(0.55, 1.75, -0.9), 40, -2, 0.2); // the salute, slow push in
+    case 20: return P(id, t, m(0.6, 1.6, 1.8), m(0.65, 1.55, -1.2), 40, -2, 0.2); // the salute, slow push in
     case 21: return P(id, t, d(2.6, 1.55, -3.4), d(2.65, 1.15, -4.35), 34, -3, 0.12); // pen ticks down the list (insert)
     case 22: return keyed([ // tilt up with the officer's gaze to the bear towering over him
       { t: t0, pos: d(2.3, 1.2, -5.6), look: d(2.6, 1.3, -3.6), fov: 46, roll: -2 },
       { t: W(138) - 0.1, dur: 1.4, pos: d(2.1, 1.0, -6.2), look: d(2.5, 2.4, -3.6), fov: 50, roll: 2 },
     ], t);
-    case 23: return P(id, t, s(-8, 7, 30), s(18, 30, -300), 46, 2, 0.08); // wide: Monte Cassino, the monastery in smoke
+    case 23: return P(id, t, s(-5, 2.6, 24), s(4, 34, -190), 46, 2, 0.08); // wide: Monte Cassino, the monastery in smoke
     case 24: return P(id, t, s(-3, 1.6, 10), s(2, 1.0, -2), 44, -2, 0.1); // soldiers in a line under the shells
     case 25: return P(id, t, s(3.4, 1.55, 4.4), s(1.6, 1.0, -0.6), 46, 2, 0.1); // hauling crates off the truck
     case 26: return P(id, t, s(-3.4, 1.9, 3.4), s(-1.6, 1.6, -0.6), 44, -2, 0.12); // the bear watches, head tilting
@@ -179,8 +179,8 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0 + 0.05, dur: 1.8, pos: s(-1.2, 0.55, 2.0), look: s(-1.6, 2.0, -0.5), fov: 48, roll: -2 },
     ], t);
     case 28: return keyed([ // fixed wide time-lapse, quick push at sunset
-      { t: t0, pos: s(10, 3.2, 12), look: s(0, 1.0, -1), fov: 50, roll: 0 },
-      { t: ts(29) - 0.9, dur: 0.8, ease: easeOut, pos: s(4.5, 2.0, 5.5), look: s(0.5, 1.2, -1), fov: 46, roll: 2 },
+      { t: t0, pos: s(2.0, 3.0, 13), look: s(0.4, 1.0, -1), fov: 52, roll: 0 },
+      { t: ts(29) - 0.9, dur: 0.8, ease: easeOut, pos: s(2.6, 1.9, 5.0), look: s(2.2, 1.3, 0), fov: 46, roll: 2 },
     ], t);
     case 29: return P(id, t, c(1.2, 1.8, 3.4), c(0.1, 1.55, 0), 42, -2, 0.12); // corporal's stripes on the armband
     case 30: return P(id, t, at(BG, 0, 1.6, 3.2), at(BG, 0, 1.6, 0), 40, 0, 0.12); // the badge

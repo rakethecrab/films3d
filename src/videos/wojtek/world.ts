@@ -2,10 +2,10 @@
 // shot + frame). Look machinery from the house template: tone-map-inverted sky stops, camera-relative key light frozen
 // per shot, two-tone materials (shade.ts), lit character cards (cast.ts), fog = horizon colour.
 import * as THREE from "three";
-import { Batch, V, lam, col, flat, boxGeo, ground, box } from "./geo";
+import { Batch, V, lam, col, flat, boxGeo, ground, box, mat4 } from "./geo";
 import { cloudHD, planksHD, grassHD, stoneHD, water } from "./paint";
 import { sandHD } from "./tex";
-import { hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex } from "./ptex";
+import { groundHD, hullHD, deckHouseHD, noAnimalsTex, noticeTex, truckDoorTex, oliveTex, canvasHD, tinHD, medMapTex, crateHD, dirtHD, greyRockHD, monasteryTex } from "./ptex";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -20,6 +20,40 @@ const SUN_SHOT: Record<number, { az?: number; el?: number }> = {
 };
 const hdr = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
 const tex = (t: THREE.Texture, x: number, y: number) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
+
+/** ridge tent (ridge along local z), w wide, d deep, h high: two roof slopes + two gable ends */
+const tentGeo = (w: number, d: number, h: number) => {
+  const a = [-w / 2, 0], t = [0, h], c = [w / 2, 0], z0 = -d / 2, z1 = d / 2, P: number[] = [], UVs: number[] = [];
+  const tri = (p: number[][], uv: number[][]) => { for (const q of p) P.push(...q); for (const q of uv) UVs.push(...q); };
+  tri([[a[0], a[1], z1], [t[0], t[1], z1], [t[0], t[1], z0]], [[0, 0], [0, 1], [1, 1]]); tri([[a[0], a[1], z1], [t[0], t[1], z0], [a[0], a[1], z0]], [[0, 0], [1, 1], [1, 0]]);
+  tri([[c[0], c[1], z0], [t[0], t[1], z0], [t[0], t[1], z1]], [[0, 0], [0, 1], [1, 1]]); tri([[c[0], c[1], z0], [t[0], t[1], z1], [c[0], c[1], z1]], [[0, 0], [1, 1], [1, 0]]);
+  tri([[a[0], a[1], z1], [c[0], c[1], z1], [t[0], t[1], z1]], [[0, 0], [1, 0], [0.5, 1]]); tri([[c[0], c[1], z0], [a[0], a[1], z0], [t[0], t[1], z0]], [[0, 0], [1, 0], [0.5, 1]]);
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UVs, 2)); g.computeVertexNormals();
+  return g;
+};
+/** an army truck along local +x (rear at x = 0, bumper at x = 6.7), 2.2 m wide; m = placement */
+const addTruck = (b: Batch, m: THREE.Matrix4, door = false) => {
+  const olive = lam("oliveT", () => ({ map: oliveTex() })), tilt = lam("tilt", () => ({ map: tex(canvasHD("tilt", "#8a8650"), 1, 1) })), blk = col("#26262a"), glass = col("#8fb0c0");
+  const A = (g: THREE.BufferGeometry, mt: THREE.Material) => b.add(g, mt, m);
+  A(box(2.2, 1.05, 0, 4.4, 0.3, 2.2), olive);
+  for (const z of [-1.08, 1.08]) A(box(2.2, 1.45, z, 4.4, 0.5, 0.06), olive);
+  A(box(0.03, 1.45, 0, 0.06, 0.5, 2.2), olive);
+  A(new THREE.CylinderGeometry(1.1, 1.1, 4.4, 18, 1, false, -Math.PI / 2, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.75, 1).translate(2.2, 1.7, 0), tilt);
+  A(box(5.0, 1.55, 0, 1.4, 1.5, 2.1), olive);
+  A(box(5.71, 1.95, 0, 0.04, 0.55, 1.7), glass);
+  A(box(6.15, 1.05, 0, 0.9, 0.7, 1.7), olive);
+  A(box(6.62, 0.75, 0, 0.1, 0.25, 2.2), blk);
+  for (const z of [-0.6, 0.6]) A(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12).rotateZ(Math.PI / 2).translate(6.64, 1.2, z), col("#f1e7b0"));
+  for (const x of [0.9, 2.2, 5.6]) for (const z of [-1.0, 1.0]) { A(new THREE.CylinderGeometry(0.48, 0.48, 0.32, 16).rotateX(Math.PI / 2).translate(x, 0.48, z), blk); A(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 10).rotateX(Math.PI / 2).translate(x, 0.48, z), col("#5a5e3a")); }
+  const dr = lam("door22", () => ({ map: truckDoorTex() }));
+  if (door) { A(box(5.0, 1.55, 1.06, 0.95, 0.95, 0.02), dr); A(box(5.0, 1.55, -1.06, 0.95, 0.95, 0.02), dr); }
+};
+const sandbags = (b: Batch, x: number, z: number, n: number, ry = 0, rows = 2) => {
+  const m = mat4(x, 0, z, ry), bag = lam("sandbag", () => ({ color: "#c2ad7e" }));
+  for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) b.add(new THREE.CapsuleGeometry(0.16, 0.36, 4, 8).rotateZ(Math.PI / 2).scale(1, 0.7, 1.15).translate(i * 0.6 + (r % 2) * 0.3 - n * 0.3, 0.12 + r * 0.22, 0), bag, m);
+};
+const bush = (b: Batch, x: number, z: number, s: number, c = "#7d8a4a") => { b.add(new THREE.IcosahedronGeometry(s, 1).scale(1.2, 0.7, 1.0).translate(x, s * 0.45, z), col(c)); };
+const barrel = (b: Batch, x: number, z: number, c = "#5f6438") => { b.add(new THREE.CylinderGeometry(0.3, 0.3, 0.88, 14).translate(x, 0.44, z), col(c)); };
 
 export class World {
   root = new THREE.Group();
@@ -117,40 +151,45 @@ export class World {
   // ---------------- the Iranian road (x = +2000) ----------------
   private buildRoad(b: Batch) {
     const o = RD, p = (x: number, y: number, z: number) => V(o[0] + x, y, o[2] + z);
-    const sand = lam("roadSand", () => ({ map: tex(sandHD(), 60, 60), color: "#f0d8b0" }));
+    const sand = lam("roadSand", () => ({ map: tex(groundHD("road", "#d9b98a", "#b8946a", "#ecd3a8", "#9a8a5a"), 150, 150) }));
     b.add(ground(o[0] - 600, o[0] + 600, -600, 600, 0, 20), sand);
-    b.add(ground(o[0] - 600, o[0] + 600, -6.2, -1.4, 0.015, 8), lam("road", () => ({ map: tex(dirtHD("roadDirt", "#b08a5e"), 80, 1) })));
-    const olive = lam("oliveT", () => ({ map: oliveTex() })), door = lam("door22", () => ({ map: truckDoorTex() })), tilt = lam("tilt", () => ({ map: tex(canvasHD("tilt", "#7d7a4a"), 1, 1) }));
-    for (let i = 0; i < 6; i++) {
-      const x = -16 + i * 8.5, z = -3.8;
-      b.add(boxGeo(p(x - 1.0, 0.6, z - 1.1), p(x + 1.0, 2.5, z + 1.1)), olive);                                  // cab
-      b.add(boxGeo(p(x - 0.6, 1.0, z + 1.1), p(x + 0.6, 2.0, z + 1.11)), door);                                  // door with 22 (faces +z)
-      b.add(boxGeo(p(x + 1.0, 0.6, z - 1.2), p(x + 5.6, 1.4, z + 1.2)), olive);                                  // bed
-      b.add(new THREE.CylinderGeometry(1.2, 1.2, 4.6, 16, 1, false, -Math.PI / 2, Math.PI).rotateZ(Math.PI / 2).translate(o[0] + x + 3.3, 1.4, o[2] + z), tilt);
-      b.add(boxGeo(p(x + 1.0, 1.4, z - 1.2), p(x + 5.6, 2.6, z + 1.2)).scale(1, 1, 1), tilt);
-      for (const wx of [x - 0.3, x + 2.4, x + 4.6]) for (const wz of [z - 1.15, z + 1.15]) b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 14).rotateX(Math.PI / 2).translate(o[0] + wx, 0.5, o[2] + wz), col("#26262a"));
+    b.add(ground(o[0] - 600, o[0] + 600, -6.4, -1.3, 0.015, 8), lam("road", () => ({ map: tex(groundHD("roadbed", "#b8946a", "#93714e", "#c9a67a", "#93714e", true), 150, 1) })));
+    for (let i = 0; i < 6; i++) addTruck(b, mat4(o[0] - 22 + i * 8.6, 0, -3.9, 0), true);
+    for (let i = 0; i < 12; i++) { const x = o[0] - 60 + i * 12; b.add(box(x, 3.5, -8.5, 0.16, 7, 0.16), col("#6a4a30")); b.add(box(x, 6.6, -8.5, 0.1, 0.1, 1.4), col("#6a4a30")); }
+    for (const dz of [-0.6, 0.6]) b.add(box(o[0], 6.7, -8.5 + dz, 144, 0.02, 0.02), col("#3a3a3a"));
+    for (let i = 0; i < 70; i++) { const x = (rnd(i, 5) - 0.5) * 90, z = (rnd(i, 6) - 0.5) * 70; if (z > -7 && z < 3 && Math.abs(x) < 25) continue; if (i % 3) bush(b, o[0] + x, z, 0.3 + rnd(i, 8) * 0.5, ["#8a9050", "#9a9a5a", "#7a7a42"][i % 3]); else b.add(new THREE.DodecahedronGeometry(0.3 + rnd(i, 7) * 0.7).scale(1, 0.6, 1).translate(o[0] + x, 0.15, z), col("#a88a64")); }
+    for (const [x, z] of [[-3.5, 1.2], [3.2, 1.6], [-2.8, 1.9]]) bush(b, o[0] + x, z, 0.35, "#8a9050");
+    for (const [x, z] of [[-5.2, -0.6], [-4.6, -0.2], [5.4, -0.4]]) b.add(box(o[0] + x, 0.25, z, 0.5, 0.5, 0.4), lam("crateW", () => ({ map: crateHD() })));
+    barrel(b, o[0] + 4.6, -1.0); barrel(b, o[0] + 5.2, -0.7);
+    for (let i = 0; i < 22; i++) {
+      const a = -Math.PI * 0.98 + (i / 21) * Math.PI * 0.96, d = 110 + rnd(i, 1) * 260, hgt = 30 + rnd(i, 2) * (d > 250 ? 110 : 55), rad = 60 + rnd(i, 3) * 90;
+      b.add(new THREE.ConeGeometry(rad, hgt, 7).translate(o[0] + Math.cos(a) * d, hgt / 2, o[2] + Math.sin(a) * d), col(d > 250 ? ["#b9a6a0", "#c2aca0"][i % 2] : ["#c9a77a", "#b8936a", "#d4b48a"][i % 3]));
     }
-    // tan hills
-    for (let i = 0; i < 16; i++) {
-      const a = -Math.PI * 0.95 + (i / 15) * Math.PI * 0.9, d = 140 + rnd(i, 1) * 200, hgt = 30 + rnd(i, 2) * 60, rad = 60 + rnd(i, 3) * 90;
-      b.add(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(rad, hgt, rad * 0.7).translate(o[0] + Math.cos(a) * d, 0, o[2] + Math.sin(a) * d), col(["#c9a77a", "#b8936a", "#d4b48a"][i % 3]));
-    }
-    for (let i = 0; i < 20; i++) { const x = (rnd(i, 5) - 0.5) * 60, z = -8 - rnd(i, 6) * 30; b.add(new THREE.DodecahedronGeometry(0.3 + rnd(i, 7) * 0.6).translate(o[0] + x, 0.2, z), col("#a88a64")); }
   }
 
   // ---------------- the camp (x = -2000): tents, washing line; tent interior, shower hut, command tent ----------------
   private buildCamp(b: Batch, inner: Batch) {
     const R = this.root, o = CP;
-    const sand = lam("campSand", () => ({ map: tex(sandHD(), 60, 60), color: "#f2e2c0" }));
+    const sand = lam("campSand", () => ({ map: tex(groundHD("camp", "#e3c896", "#c4a474", "#f2dcb0", "#9a9a5a"), 150, 150) }));
     b.add(ground(o[0] - 600, o[0] + 600, -600, 1200, 0, 20), sand);
     const can = lam("tentCan", () => ({ map: tex(canvasHD(), 2, 1) }));
-    const tent = (x: number, z: number, w = 3, d = 4, hgt = 2.2, ry = 0) => {
-      const g = new THREE.CylinderGeometry(w / 2 * 1.15, w / 2 * 1.15, d, 3, 1, false).rotateX(Math.PI / 2).rotateZ(Math.PI / 6 + Math.PI / 2 * 0);
-      g.rotateZ(-Math.PI / 6); g.scale(1, hgt / (w / 2 * 1.15 * 1.5), 1); g.translate(0, hgt * 0.33, 0);
-      g.rotateY(ry); g.translate(x, 0, z); b.add(g, can);
+    const tent = (x: number, z: number, w = 3.2, d = 4, hgt = 2.3, ry = 0) => {
+      b.add(tentGeo(w, d, hgt).rotateY(ry).translate(x, 0, z), can);
+      const m = mat4(x, 0, z, ry);
+      b.add(box(0, 0.7, d / 2 + 0.02, 0.8, 1.4, 0.02), col("#3a3020"), m);
+      for (const s2 of [-1, 1]) for (const e of [-1, 1]) b.add(box(s2 * (w / 2 + 0.6), 0.15, e * d * 0.35, 0.05, 0.3, 0.05), col("#5a4030"), m);
     };
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { if (i === 1 && j === 1) continue; tent(o[0] - 9 + i * 6, -9 - j * 7); }
-    for (let i = 0; i < 3; i++) tent(o[0] + 8 + i * 5.5, 6 + i * 2, 3, 4, 2.2, 0.3);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) tent(o[0] - 15 + i * 5.5, -8 - j * 6.5);
+    for (let i = 0; i < 3; i++) tent(o[0] + 8 + i * 5.5, 6 + i * 2, 3.2, 4, 2.3, 0.3);
+    for (const [x, z, ry] of [[-8.5, -2, 0.2], [7, -2.5, -0.3], [9.5, 1.5, 1.2]] as const) tent(o[0] + x, z, 3.2, 4, 2.3, ry);
+    b.add(new THREE.CylinderGeometry(0.05, 0.06, 7, 8).translate(o[0] + 2.5, 3.5, -6.5), col("#d9d4c6"));
+    b.add(box(o[0] + 3.25, 6.6, -6.5, 1.4, 0.4, 0.02), col("#f4f1ea")); b.add(box(o[0] + 3.25, 6.2, -6.5, 1.4, 0.4, 0.02), col("#d4213d"));
+    sandbags(b, o[0] - 4.5, 2.5, 6, 0.3); sandbags(b, o[0] + 5.5, 3.2, 5, -0.4);
+    for (const [x, z] of [[-2.4, -1.6], [-2.0, -1.2], [-2.2, -1.4], [5.8, -1.5]]) b.add(box(o[0] + x, 0.25, z, 0.5, 0.5, 0.4), lam("crateW", () => ({ map: crateHD() })));
+    for (const [x, z] of [[4.5, -0.8], [4.9, -1.2], [-3.4, 0.5]]) barrel(b, o[0] + x, z);
+    addTruck(b, mat4(o[0] + 9, 0, -5, 0.4), true);
+    for (let i = 0; i < 18; i++) { const x = (rnd(i, 9) - 0.5) * 60, z = (rnd(i, 10) - 0.5) * 50; if (Math.abs(x) < 12 && Math.abs(z) < 8) continue; bush(b, o[0] + x, z, 0.3 + rnd(i, 11) * 0.4, "#8a9050"); }
+    for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.95 + (i / 13) * Math.PI * 0.9, d = 160 + rnd(i, 12) * 200, hh = 30 + rnd(i, 13) * 60; b.add(new THREE.ConeGeometry(70 + rnd(i, 14) * 80, hh, 7).translate(o[0] + Math.cos(a) * d, hh / 2, o[2] + Math.sin(a) * d), col(["#c9a77a", "#b8936a", "#d4b48a"][i % 3])); }
     // washing line of khaki shirts
     for (const x of [-4, 3]) b.add(box(o[0] + x, 1.0, -3.5, 0.08, 2.0, 0.08), col("#5a4030"));
     b.add(box(o[0] - 0.5, 1.85, -3.5, 7, 0.02, 0.02), col("#e9e5da"));
@@ -169,14 +208,14 @@ export class World {
     for (const [x, z] of [[-2.7, 1.9], [2.6, -2.0], [2.7, 1.7]]) inner.add(box(t[0] + x, 0.25, t[2] + z, 0.5, 0.5, 0.5), lam("crateW", () => ({ map: crateHD() })));
     this.lantern(V(t[0] + 0.0, 1.85, t[2] + 0.2));
     // ---- HU: corrugated tin shower hut, door on +z ----
-    const hu = HU, tin = lam("tin", () => ({ map: tex(tinHD(), 2, 1), side: THREE.DoubleSide }));
+    const hu = HU, tin = lam("tin", () => ({ map: tex(tinHD(), 1, 1), side: THREE.DoubleSide }));
     const W2 = 1.5, D2 = 1.6, H2 = 2.5;
-    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] - D2), V(hu[0] + W2, H2, hu[2] - D2 + 0.04)), tin);
-    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] - D2), V(hu[0] - W2 + 0.04, H2, hu[2] + D2)), tin);
-    inner.add(boxGeo(V(hu[0] + W2 - 0.04, 0, hu[2] - D2), V(hu[0] + W2, H2, hu[2] + D2)), tin);
-    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] + D2 - 0.04), V(hu[0] - 0.35, H2, hu[2] + D2)), tin);
-    inner.add(boxGeo(V(hu[0] + 0.55, 0, hu[2] + D2 - 0.04), V(hu[0] + W2, H2, hu[2] + D2)), tin);
-    inner.add(boxGeo(V(hu[0] - 0.35, 2.05, hu[2] + D2 - 0.04), V(hu[0] + 0.55, H2, hu[2] + D2)), tin);
+    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] - D2), V(hu[0] + W2, H2, hu[2] - D2 + 0.04), 1.6), tin);
+    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] - D2), V(hu[0] - W2 + 0.04, H2, hu[2] + D2), 1.6), tin);
+    inner.add(boxGeo(V(hu[0] + W2 - 0.04, 0, hu[2] - D2), V(hu[0] + W2, H2, hu[2] + D2), 1.6), tin);
+    inner.add(boxGeo(V(hu[0] - W2, 0, hu[2] + D2 - 0.04), V(hu[0] - 0.35, H2, hu[2] + D2), 1.6), tin);
+    inner.add(boxGeo(V(hu[0] + 0.55, 0, hu[2] + D2 - 0.04), V(hu[0] + W2, H2, hu[2] + D2), 1.6), tin);
+    inner.add(boxGeo(V(hu[0] - 0.35, 2.05, hu[2] + D2 - 0.04), V(hu[0] + 0.55, H2, hu[2] + D2), 1.6), tin);
     inner.add(boxGeo(V(hu[0] - W2 - 0.1, H2 + 0.12, hu[2] - D2 - 0.1), V(hu[0] + W2 + 0.1, H2 + 0.16, hu[2] + D2 + 0.1)), tin); // roof with a steam gap
     inner.add(boxGeo(V(hu[0] - W2, 0.0, hu[2] - D2), V(hu[0] + W2, 0.05, hu[2] + D2)), lam("hutFloor", () => ({ map: tex(planksHD(), 1, 1) })));
     // tub
@@ -195,8 +234,13 @@ export class World {
     db.add(box(0.78, 1.0, 0.06, 0.06, 0.06, 0.06), col("#c9a13a"));
     db.build(this.door); this.door.position.set(hu[0] - 0.35, 0, hu[2] + D2); R.add(this.door);
     this.lantern(V(hu[0] + 0.85, 2.0, hu[2] + D2 + 0.25));
-    b.add(box(hu[0] + 1.7, 0.4, hu[2] + 5.9, 0.8, 0.8, 0.8), lam("crateW", () => ({ map: crateHD() })));
-    for (let i = 0; i < 4; i++) tent(hu[0] - 8 + i * 5.2, hu[2] - 9, 3, 4);
+    for (let i = 0; i < 4; i++) tent(hu[0] - 8 + i * 5.2, hu[2] - 9, 3.2, 4);
+    for (const [x, z] of [[-6, 3], [6.5, 2.5]] as const) tent(hu[0] + x, hu[2] + z, 3.2, 4, 2.3, 1.4);
+    barrel(b, hu[0] + 2.0, hu[2] + 1.0, "#6a6e70"); barrel(b, hu[0] + 2.1, hu[2] + 0.3, "#6a6e70");
+    b.add(box(hu[0] - 2.2, 0.25, hu[2] + 2.4, 1.4, 0.08, 0.4), col("#7a5a3a")); for (const dx of [-0.6, 0.6]) b.add(box(hu[0] - 2.2 + dx, 0.12, hu[2] + 2.4, 0.08, 0.24, 0.35), col("#5a4030"));
+    b.add(box(hu[0] - 2.5, 1.0, hu[2] + 0.4, 0.06, 2.0, 0.06), col("#5a4030")); b.add(box(hu[0] - 2.5, 1.95, hu[2] - 0.6, 0.02, 0.02, 2.0), col("#e9e5da"));
+    b.add(box(hu[0] - 2.52, 1.6, hu[2] - 0.3, 0.02, 0.7, 0.5), col("#e9e2cf")); b.add(box(hu[0] - 2.52, 1.65, hu[2] - 1.0, 0.02, 0.6, 0.45), col("#c7ae80"));
+
     // ---- CM: command tent (map board, table, desk, typewriter) ----
     const m = CM, mc = lam("cmdIn", () => ({ map: tex(canvasHD("cmdIn", "#cdb98e"), 2, 1), side: THREE.DoubleSide }));
     inner.add(boxGeo(V(m[0] - 3.6, 0, m[2] - 3.0), V(m[0] + 3.6, 2.6, m[2] + 3.2)), mc);
@@ -226,37 +270,43 @@ export class World {
   // ---------------- Monte Cassino (z = +2000) ----------------
   private buildCass(b: Batch) {
     const o = CS, P = (x: number, y: number, z: number) => V(o[0] + x, o[1] + y, o[2] + z);
-    b.add(ground(-600, 600, o[2] - 600, o[2] + 600, 0, 30), lam("cassDirt", () => ({ map: tex(dirtHD(), 40, 40) })));
+    b.add(ground(-600, 600, o[2] - 600, o[2] + 600, 0, 30), lam("cassDirt", () => ({ map: tex(groundHD("cass", "#9c8466", "#7d6650", "#b49c7c", "#7a7a4a"), 150, 150) })));
+    b.add(ground(-30, 30, o[2] - 1.2, o[2] + 1.6, 0.015, 8), lam("cassPath", () => ({ map: tex(groundHD("cassPath", "#8a6e52", "#6e5640", "#a08466", "#6e5640", true), 8, 1) })));
     const rock = lam("greyRock", () => ({ map: greyRockHD() }));
-    for (let i = 0; i < 60; i++) {
-      const a = rnd(i, 1) * Math.PI * 2, d = 6 + rnd(i, 2) * 60, r = 0.4 + rnd(i, 3) * (d > 20 ? 4 : 1.2);
+    for (let i = 0; i < 90; i++) {
+      const a = rnd(i, 1) * Math.PI * 2, d = 6 + rnd(i, 2) * 70, r = 0.4 + rnd(i, 3) * (d > 20 ? 4 : 1.2);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
-      if (Math.abs(z + 0.5) < 3.5 && Math.abs(x) < 9) continue;
+      if ((z > -5 && z < 3 && Math.abs(x) < 12) || (Math.abs(x) < 8 && z > 8 && z < 34)) continue;
       b.add(new THREE.DodecahedronGeometry(r).scale(1, 0.7, 1).translate(o[0] + x, r * 0.3, o[2] + z), rock);
     }
-    // the mountain with the ruined monastery on top
-    b.add(new THREE.ConeGeometry(160, 70, 24).translate(o[0] + 20, 0, o[2] - 300), col("#8a7a66"));
-    b.add(new THREE.ConeGeometry(220, 40, 24).translate(o[0] - 140, 0, o[2] - 380), col("#7d705e"));
-    b.add(new THREE.ConeGeometry(200, 50, 24).translate(o[0] + 220, 0, o[2] - 360), col("#857563"));
-    const mon = lam("monastery", () => ({ map: tex(monasteryTex(), 2, 1) }));
-    for (const [x, w, hh] of [[-10, 22, 9], [10, 18, 12], [0, 8, 16], [24, 10, 7]] as const) b.add(boxGeo(P(18 + x - w / 2, 33, -306), P(18 + x + w / 2, 33 + hh, -296)), mon);
-    // supply truck, crate stacks, a gun position
-    const olive = lam("oliveT", () => ({ map: oliveTex() }));
-    b.add(boxGeo(P(1.6, 0.6, -3.0), P(3.6, 2.5, -1.0)), olive);
-    b.add(boxGeo(P(3.6, 0.6, -3.1), P(8.4, 1.4, -0.9)), olive);
-    for (const [x, z] of [[2.0, -3.05], [2.0, -0.95], [6, -3.15], [6, -0.85], [7.8, -3.15], [7.8, -0.85]]) b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 14).rotateX(Math.PI / 2).translate(o[0] + x, 0.5, o[2] + z), col("#26262a"));
+    // the mountain (flat-topped) with the long ruined monastery on the summit
+    b.add(new THREE.CylinderGeometry(34, 140, 92, 18).translate(o[0] + 10, 46, o[2] - 190), col("#8a7a66"));
+    b.add(new THREE.ConeGeometry(160, 60, 16).translate(o[0] - 150, 30, o[2] - 230), col("#7d705e"));
+    b.add(new THREE.ConeGeometry(170, 70, 16).translate(o[0] + 180, 35, o[2] - 240), col("#857563"));
+    b.add(new THREE.ConeGeometry(260, 120, 16).translate(o[0] + 20, 60, o[2] - 420), col("#9a8e86"));
+    const mon = lam("monastery", () => ({ map: tex(monasteryTex(), 4, 1) })), mon2 = lam("monastery2", () => ({ map: tex(monasteryTex(), 1, 1) }));
+    b.add(boxGeo(P(-16, 91, -205), P(36, 103, -180)), mon);
+    b.add(boxGeo(P(-12, 103, -200), P(-2, 109, -186)), mon2); b.add(boxGeo(P(14, 103, -202), P(22, 112, -184)), mon2); b.add(boxGeo(P(28, 103, -199), P(33, 106, -188)), mon2);
+    b.add(boxGeo(P(-16, 103, -205), P(36, 104, -203)), col("#a8392e"));
+    // supply truck (rear toward the path), crates, sandbags, broken trees, gun pits
+    addTruck(b, mat4(o[0] + 1.4, 0, o[2] - 3.2, 0));
     const cr = lam("crateW", () => ({ map: crateHD() }));
-    for (let i = 0; i < 6; i++) b.add(box(o[0] + 4 + (i % 3) * 0.55, 1.6 + Math.floor(i / 3) * 0.4, o[2] - 2.0 + (i % 2) * 0.3, 0.5, 0.38, 0.4), cr);
+    for (let i = 0; i < 6; i++) b.add(box(o[0] + 1.9 + (i % 3) * 0.55, 1.4 + Math.floor(i / 3) * 0.4, o[2] - 3.2 + (i % 2 ? 0.3 : -0.3), 0.5, 0.38, 0.4), cr);
     for (let i = 0; i < 5; i++) b.add(box(o[0] - 3 + (i % 3) * 0.52, 0.19 + Math.floor(i / 3) * 0.38, o[2] - 2.6, 0.5, 0.38, 0.4), cr);
-    // the growing stack by the guns (shot 28)
+    sandbags(b, o[0] - 6.5, o[2] - 2.0, 6, 0.2); sandbags(b, o[0] + 9.5, o[2] - 4, 8, -0.1, 3); sandbags(b, o[0] - 4, o[2] + 4.5, 5, 0.5);
+    for (let i = 0; i < 10; i++) { const x = (rnd(i, 21) - 0.5) * 50, z = -6 - rnd(i, 22) * 30, hh = 2 + rnd(i, 23) * 4; b.add(new THREE.CylinderGeometry(0.1, 0.22, hh, 6).rotateZ((rnd(i, 24) - 0.5) * 0.3).translate(o[0] + x, hh / 2, o[2] + z), col("#4a3a2e")); }
+    for (const [x, z, w] of [[-9, -8, 5], [11, -10, 4], [-14, 6, 3]] as const) b.add(boxGeo(P(x - w / 2, 0, z - 0.3), P(x + w / 2, 1.2 + rnd(x) * 1.4, z + 0.3)), lam("monastery2", () => ({ map: tex(monasteryTex(), 1, 1) })));
+    for (let i = 0; i < 8; i++) b.add(box(o[0] - 12 + i * 3, 0.5, o[2] - 7, 0.06, 1.0, 0.06), col("#3a3a3a"));
+    b.add(box(o[0] - 1.5, 0.75, o[2] - 7, 21, 0.02, 0.02), col("#3a3a3a"));
+    // the growing stack at the end of the path (shot 28)
     for (let i = 0; i < 12; i++) {
-      const mm = new THREE.Mesh(box(0, 0, 0, 0.5, 0.38, 0.4), cr); mm.position.set(o[0] + 4.4 + (i % 3) * 0.52, 0.19 + Math.floor(i / 3) * 0.38, o[2] - 2.4);
+      const mm = new THREE.Mesh(box(0, 0, 0, 0.5, 0.38, 0.4), cr); mm.position.set(o[0] + 4.1 + (i % 3) * 0.52, 0.19 + Math.floor(i / 3) * 0.38, o[2] + 0.4);
       mm.castShadow = mm.receiveShadow = true; this.root.add(mm); this.stack.push(mm);
     }
-    // the guns
-    for (const x of [6.5, 10.5]) {
-      b.add(new THREE.CylinderGeometry(0.12, 0.16, 3.2, 10).rotateZ(-1.2).translate(o[0] + x, 1.3, o[2] - 5), col("#4d5236"));
-      b.add(box(o[0] + x - 0.6, 0.6, o[2] - 5, 1.4, 1.0, 1.2), col("#5f6438"));
+    for (const x of [8.5, 12.5]) {
+      b.add(new THREE.CylinderGeometry(0.12, 0.16, 3.2, 10).rotateZ(-1.2).translate(o[0] + x, 1.3, o[2] - 7.5), col("#4d5236"));
+      b.add(box(o[0] + x - 0.6, 0.6, o[2] - 7.5, 1.4, 1.0, 1.2), col("#5f6438"));
+      for (const s2 of [-1, 1]) b.add(new THREE.CylinderGeometry(0.5, 0.5, 0.2, 14).rotateX(Math.PI / 2).translate(o[0] + x - 0.6, 0.5, o[2] - 7.5 + s2 * 0.7), col("#26262a"));
     }
   }
 
