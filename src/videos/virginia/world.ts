@@ -3,7 +3,7 @@
 // per shot, two-tone materials (shade.ts), lit character cards (cast.ts), fog = horizon colour.
 // House rules (STYLE.md 7): every ground broken up (macro + clutter + props), painted mountains, detailed skies.
 import * as THREE from "three";
-import { Batch, V, lam, col, flat, box, ground, mat4 } from "./geo";
+import { Batch, V, lam, col, flat, box, boxGeo, ground, mat4 } from "./geo";
 import { cloudHD, grassHD, stoneHD, water, roofHD } from "./paint";
 import { sandHD } from "./tex";
 import { groundHD, oliveTex, canvasHD, greyRockHD, mountainHD, macroHD, streakHD, moonHD, dirtHD, crateHD } from "./ptex";
@@ -48,7 +48,7 @@ const mountain = (b: Batch, x: number, z: number, rad: number, hgt: number, seed
   g.computeVertexNormals(); g.translate(x, hgt / 2, z);
   const PAL: [string, string, string][] = [["#c4a074", "#93714e", "#e0c79c"], ["#b8936a", "#856448", "#d6b88c"], ["#a89a92", "#7a6e6a", "#cfc4bc"], ["#8a7a66", "#5e5244", "#ab9a84"], ["#8e9cb2", "#5e6a82", "#c2cede"], ["#6e8a6a", "#4a6248", "#9ab092"], ["#2c3450", "#1c2238", "#3e4868"]];
   const [bs, dk, lt] = PAL[pal];
-  b.add(g, lam(`mtn${pal}_${snow}`, () => ({ map: tex(mountainHD(`${pal}_${snow}`, bs, dk, lt, snow), 3, 1) })));
+  b.add(g, lam(`mtn${pal}_${snow}`, () => ({ map: tex(mountainHD(`${pal}_${snow}`, bs, dk, lt, snow, pal === 4 ? "#7f93b8" : "#6e7040"), 3, 1) })));
 };
 const sandbags = (b: Batch, x: number, z: number, n: number, ry = 0, rows = 2) => {
   const m = mat4(x, 0, z, ry), bag = lam("sandbag", () => ({ color: "#c2ad7e" }));
@@ -217,7 +217,7 @@ export class World {
     }
     // the red cafe awning + tables on the left, lamps, a bicycle, crates, posters
     const aw = lam("awR", () => ({ map: stripeTex("r", "#A23B32", "#e9dcc4") }));
-    b.add(box(o[0] - 3.55, 2.7, o[2] - 8, 1.3, 0.06, 4.2).rotateZ(0), aw);
+    b.add(boxGeo(V(o[0] - 4.2, 2.65, o[2] - 10.1), V(o[0] - 2.9, 2.77, o[2] - 5.9), 0, true), aw);
     b.add(box(o[0] - 3.0, 2.45, o[2] - 8, 0.06, 0.5, 4.2), aw);
     for (const z of [-6.6, -9.2]) { table(b, o[0] - 3.4, o[2] + z, 0.6, 0.6, 0.72, col("#2a2a2e"), col("#2a2a2e")); chair(b, o[0] - 3.0, o[2] + z + 0.5, col("#3a3a40")); }
     for (const [x, z] of [[-3.3, -1.5], [3.3, -9], [-3.3, -18], [3.3, -28], [-3.3, -40]]) {
@@ -247,13 +247,13 @@ export class World {
     for (let k = 0; k < 5; k++) { const x = o[0] - 7 + k * 3.4, z = o[2] - 7.0 + (k % 2) * 0.6;
       table(b, x, z, 2.2, 0.9, 0.85, col("#9a7a52"), col("#6a4a30"));
       for (const sx of [-1, 1]) b.add(box(x + sx * 1.05, 1.2, z - 0.4, 0.06, 2.4, 0.06), col("#5a3a22"));
-      b.add(box(x, 2.35, z, 2.5, 0.05, 1.5).rotateX(0), lam(`aw${k % 3}`, () => ({ map: stripeTex("s" + (k % 3), ["#3a6a9a", "#A23B32", "#3a7a4a"][k % 3], "#f2ead8") })));
+      b.add(boxGeo(V(x - 1.25, 2.3, z - 0.75), V(x + 1.25, 2.42, z + 0.75), 0, true), lam(`aw${k % 3}`, () => ({ map: stripeTex("s" + (k % 3), ["#3a6a9a", "#A23B32", "#3a7a4a"][k % 3], "#f2ead8") })));
       for (let c = 0; c < 4; c++) { const cx = x - 0.75 + c * 0.5; b.add(box(cx, 0.95, z, 0.42, 0.18, 0.5), col("#b48a52"));
         for (let v = 0; v < 6; v++) b.add(new THREE.IcosahedronGeometry(0.07, 1).translate(cx - 0.12 + (v % 3) * 0.12, 1.08, z - 0.1 + Math.floor(v / 3) * 0.2), col(VEG[(c + k) % 5])); }
       for (let c = 0; c < 3; c++) b.add(box(x - 0.8 + c * 0.7, 0.2, z + 0.75, 0.5, 0.4, 0.4), lam("crate", () => ({ map: crateHD() })));
     }
     // the cafe: red awning, two tables, chairs
-    b.add(box(o[0] - 2.4, 2.6, o[2] - 4.6, 3.6, 0.06, 1.6), lam("awR", () => ({ map: stripeTex("r", "#A23B32", "#e9dcc4") })));
+    b.add(boxGeo(V(o[0] - 4.2, 2.55, o[2] - 5.4), V(o[0] - 0.6, 2.67, o[2] - 3.8), 0, true), lam("awR", () => ({ map: stripeTex("r", "#A23B32", "#e9dcc4") })));
     for (const x of [-3.4, -1.3]) b.add(box(o[0] + x, 1.3, o[2] - 3.9, 0.05, 2.6, 0.05), col("#2a2a2e"));
     table(b, o[0] - 2.2, o[2] - 3.4, 0.7, 0.7, 0.74, col("#e9e2d4"), col("#2a2a2e"));
     b.add(cyl(0.04, 0.03, 0.09).translate(o[0] - 2.05, 0.79, o[2] - 3.35), col("#f4f1ea"));
@@ -422,13 +422,17 @@ export class World {
     // floor in pieces around the trapdoor hole (1.4..2.2, 0.8..1.6)
     const F = (x0: number, x1: number, z0: number, z1: number) => b.add(ground(o[0] + x0, o[0] + x1, o[2] + z0, o[2] + z1, 0, 2.5), fl);
     F(-3, 1.4, -2.5, 3.0); F(2.2, 3, -2.5, 3.0); F(1.4, 2.2, -2.5, 0.8); F(1.4, 2.2, 1.6, 3.0);
-    b.add(box(o[0] + 1.8, -0.6, o[2] + 1.2, 0.8, 1.2, 0.8), col("#120c08")); // the dark cellar below
+    { const dk = col("#120c08"); b.add(ground(o[0] + 1.4, o[0] + 2.2, o[2] + 0.8, o[2] + 1.6, -1.3, 1), dk); // the open cellar below
+      for (const [cx, cz, ww, dd] of [[1.8, 0.8, 0.8, 0.02], [1.8, 1.6, 0.8, 0.02], [1.4, 1.2, 0.02, 0.8], [2.2, 1.2, 0.02, 0.8]] as const) b.add(box(o[0] + cx, -0.65, o[2] + cz, ww, 1.3, dd), dk);
+      for (const [cx, cz, ww, dd] of [[1.8, 0.79, 0.9, 0.06], [1.8, 1.61, 0.9, 0.06], [1.39, 1.2, 0.06, 0.9], [2.21, 1.2, 0.06, 0.9]] as const) b.add(box(o[0] + cx, 0.015, o[2] + cz, ww, 0.03, dd), col("#4a2c1c")); // rim
+      for (const dx of [-0.2, 0.2]) b.add(box(o[0] + 1.8 + dx, -0.5, o[2] + 1.5, 0.04, 1.3, 0.04), col("#7a5236")); // ladder
+      for (let k = 0; k < 4; k++) b.add(box(o[0] + 1.8, -1.0 + k * 0.3, o[2] + 1.5, 0.4, 0.03, 0.03), col("#7a5236")); }
     b.add(box(o[0] + 1.8, 0.4, o[2] + 0.76, 0.8, 0.8, 0.05).rotateX(0), fl); // the lifted lid (standing up)
     b.add(new THREE.CylinderGeometry(0.85, 0.85, 0.05, 28).translate(o[0], 0.75, o[2] - 0.2), col("#6a4430"));
     b.add(cyl(0.06, 0.2, 0.72, 10).translate(o[0], 0.36, o[2] - 0.2), col("#3a2418"));
     b.add(ground(o[0] - 0.55, o[0] + 0.55, o[2] - 0.6, o[2] + 0.2, 0.78, 1.1), lam("routemap", () => ({ map: routeMapTex() })));
     // the red string: segments between pins on the map, revealed by web()
-    const pins: [number, number][] = [[-0.35, -0.45], [0.1, -0.3], [0.38, -0.5], [-0.2, -0.05], [0.25, 0.05], [0.42, -0.15], [-0.45, 0.1]];
+    const pins: [number, number][] = ([[-0.35, -0.45], [0.1, -0.3], [0.38, -0.5], [-0.2, -0.05], [0.25, 0.05], [0.42, -0.15], [-0.45, 0.1]] as [number, number][]).map(([x, z]) => [x * 0.85, (z + 0.2) * 0.85]);
     const red = new THREE.MeshLambertMaterial({ color: "#c0262c" });
     for (let i = 0; i < pins.length; i++) { const [x0, z0] = pins[i], [x1, z1] = pins[(i + 1) % pins.length], [x2, z2] = pins[(i + 3) % pins.length];
       for (const [xa, za, xb, zb] of [[x0, z0, x1, z1], [x0, z0, x2, z2]]) { const l = Math.hypot(xb - xa, zb - za);
@@ -469,8 +473,8 @@ export class World {
     b.add(box(o[0] - 0.9, 1.5, o[2] - 1.77, 0.86, 0.06, 0.03), col("#3a2416")); b.add(box(o[0] - 0.9, 1.5, o[2] - 1.77, 0.06, 0.76, 0.03), col("#3a2416"));
     b.add(box(o[0] - 0.9, 1.18, o[2] - 1.76, 0.8, 0.07, 0.04), col("#f4f7fa")); // snow on the sill
     table(b, o[0] + 0.05, o[2] - 0.9, 1.1, 0.6, 0.76, col("#7a5236"), col("#4a3020"));
-    b.add(box(o[0] + 0.3, 0.92, o[2] - 0.92, 0.5, 0.28, 0.34), col("#5a3a22"));
-    b.add(box(o[0] + 0.3, 1.065, o[2] - 0.92, 0.44, 0.01, 0.28), lam("radioP", () => ({ map: radioPanelTex() })));
+    b.add(box(o[0] + 0.42, 0.92, o[2] - 0.92, 0.42, 0.28, 0.3), col("#5a3a22"));
+    b.add(box(o[0] + 0.42, 1.065, o[2] - 0.92, 0.44, 0.01, 0.28), lam("radioP", () => ({ map: radioPanelTex() })));
     b.add(box(o[0] - 0.05, 0.8, o[2] - 0.7, 0.12, 0.03, 0.06), col("#2a2a2e"));
     b.add(cyl(0.2, 0.2, 0.05).translate(o[0] - 0.1, 0.45, o[2] - 1.35), col("#6a4430")); // stool
     // fireplace at the right
@@ -485,8 +489,8 @@ export class World {
     const o = LD;
     room(b, o, -2.4, 2.4, -2, 2, 2.8, lam("brickL", () => ({ map: brickWallHD() })), lam("flL", () => ({ map: tex(floorV("l", "#4a4440"), 1, 1) })), [], "#2a2420");
     table(b, o[0] - 0.1, o[2] - 1.0, 2.0, 0.8, 0.78, col("#6a4a30"), col("#3a2a1e"));
-    b.add(box(o[0] - 0.1, 1.15, o[2] - 1.32, 1.6, 0.7, 0.16), col("#2a2c2e"));
-    const rp = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), new THREE.MeshBasicMaterial({ map: radioPanelTex() })); rp.position.set(o[0] - 0.1, 1.15, o[2] - 1.235); rp.layers.set(NOINK); this.root.add(rp);
+    b.add(box(o[0] - 0.1, 2.05, o[2] - 1.92, 1.6, 0.7, 0.16), col("#2a2c2e"));
+    const rp = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), new THREE.MeshBasicMaterial({ map: radioPanelTex() })); rp.position.set(o[0] - 0.1, 2.05, o[2] - 1.835); rp.layers.set(NOINK); this.root.add(rp);
     b.add(box(o[0] + 0.5, 0.82, o[2] - 0.85, 0.36, 0.08, 0.3), col("#2a2a2e")); // typewriter
     b.add(new THREE.SphereGeometry(0.08, 12, 8).translate(o[0] + 1.6, 2.2, o[2] - 1.95), glowMat("onair", hdr(4, 0.4, 0.3)));
     b.add(box(o[0] + 1.6, 1.95, o[2] - 1.97, 0.5, 0.18, 0.02), lam("onairS", () => ({ map: (() => { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96; const g = cv.getContext("2d")!; g.fillStyle = "#1c1612"; g.fillRect(0, 0, 256, 96); g.fillStyle = "#ff5a4a"; g.font = '900 58px "WojCap", sans-serif'; g.textAlign = "center"; g.fillText("ON AIR", 128, 68); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })() })));
@@ -611,7 +615,7 @@ export class World {
     const w = id === 17 ? web(t) : id > 17 && id < 20 ? 1 : 0;
     this.webSegs.forEach((m, i) => { const k = clamp01(w * this.webSegs.length * 0.9 - i * 0.9); m.visible = k > 0.01; m.scale.set(Math.max(0.001, m.userData.l * k), 1, 1); });
     this.trucks.visible = id === 36; this.trucks.position.x = id === 36 ? convoy(t) : 0;
-    this.medal.rotation.y = id === 39 ? medalTurn(t) : 0.3;
+    this.medal.rotation.y = id === 39 ? medalTurn(t) : 0.3; this.medal.visible = id === 39;
     this.form.material = this.formMats[id >= 8 && stamped(t) ? 1 : 0]; this.form.visible = id !== 38;
     const pb = id === 38 ? paperBlow(t) : 0; this.paper.visible = id === 38;
     this.paper.position.set(OF[0] + 0.1 + pb * 2.4, 0.975 + Math.sin(pb * Math.PI) * 0.7, OF[2] - 0.75 + pb * 0.8); this.paper.rotation.set(-pb * 1.2, pb * 2.5, pb * 0.8);

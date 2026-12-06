@@ -140,7 +140,7 @@ export const groundHD = (key: string, base: string, dark: string, light: string,
   if (ruts) { g.fillStyle = dark; g.globalAlpha = 0.45; for (const y of [300, 360, 660, 720]) g.fillRect(0, y, 1024, 22); g.globalAlpha = 1; }
 });
 /** painted mountain side for cones (u wraps around, v = 0 foot .. 1 peak): ridge lines, strata, scrub, optional snow cap */
-export const mountainHD = (key: string, base: string, dark: string, light: string, snow = 0) => ctex("mtn" + key, 1024, 1024, (g, r) => {
+export const mountainHD = (key: string, base: string, dark: string, light: string, snow = 0, scrub = "#6e7040") => ctex("mtn" + key, 1024, 1024, (g, r) => {
   const H = 1024, grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, light); grd.addColorStop(0.55, base); grd.addColorStop(1, dark);
   g.fillStyle = grd; g.fillRect(0, 0, 1024, H);
   // shaded faces between ridges
@@ -155,7 +155,7 @@ export const mountainHD = (key: string, base: string, dark: string, light: strin
     while (y < end) { y += U(r, 40, 80); x += U(r, -30, 30); g.lineTo(x, y); } g.stroke(); }
   // scrub dots on the lower slopes
   g.globalAlpha = 0.8;
-  for (let i = 0; i < 160; i++) { const x = U(r, 0, 1024), y = U(r, 620, 1010), s = U(r, 5, 13); g.fillStyle = jit(r, "#6e7040", 0.15); g.beginPath(); g.ellipse(x, y, s * 1.4, s, 0, 0, 7); g.fill(); }
+  for (let i = 0; i < 160; i++) { const x = U(r, 0, 1024), y = U(r, 620, 1010), s = U(r, 5, 13); g.fillStyle = jit(r, scrub, 0.15); g.beginPath(); g.ellipse(x, y, s * 1.4, s, 0, 0, 7); g.fill(); }
   g.globalAlpha = 1;
   if (snow > 0) { // jagged cap with an ink edge and blue shade streaks
     const sy = H * snow; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, sy);

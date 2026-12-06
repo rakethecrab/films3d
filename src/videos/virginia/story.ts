@@ -145,7 +145,7 @@ export const camAt = (id: number, f: number): Cam => {
     case 3: return P(id, t, ly(1.6, 1.45, 2.3), ly(3.75, 1.35, 0), 40, -2, 0.12); // pressed flat in the doorway
     case 4: return P(id, t, ly(2.5, 1.25, 1.5), ly(3.8, 0.95, 0.05), 40, 2, 0.12); // the tap on Cuthbert
     case 5: return P(id, t, fo(1.2, 1.4, 6.5), fo(0, 0.5, 0), 44, 0, 0.12); // sepia memory: the forest at dawn, the rifle in the leaves
-    case 6: return P(id, t, of(2.6, 1.3, -0.2), of(-0.1, 1.0, -0.7), 46, -2, 0.1); // hopeful, sliding the application across the giant desk
+    case 6: return P(id, t, of(0.95, 1.3, 1.7), of(0.1, 1.05, -0.7), 46, -2, 0.1); // hopeful, sliding the application across the giant desk
     case 7: return P(id, t, of(0.55, 0.62, 0.95), of(0, 1.5, -1.8), 46, 2, 0.12); // low angle: the official peers down
     case 8: return P(id, t, of(0.45, 1.8, 0.05), of(0.1, 0.95, -0.75), 40, -2, 0.12); // the REJECTED stamp
     case 9: return P(id, t, tr(0.4, 1.25, 1.15), tr(-0.35, 1.05, -0.6), 46, -2, 0.1); // night train, rain on the window
@@ -160,22 +160,22 @@ export const camAt = (id: number, f: number): Cam => {
     case 15: { const x = vMarket(t); return { pos: mk(x + 0.25, 1.5, 1.75), look: mk(x, 1.42, 0.4), fov: 38, roll: (-2 * Math.PI) / 180 }; } // CU, sweat, forcing even steps
     case 16: return P(id, t, mk(-0.4, 1.35, 1.6), mk(-2.0, 1.05, -3.4), 42, 2, 0.1); // he stands... sits; she turns the corner
     case 17: return P(id, t, cf(0.25, 2.9, 2.0), cf(0, 0.72, -0.25), 46, 0, 0.1); // the map web
-    case 18: return P(id, t, cf(1.0, 1.15, 2.6), cf(2.0, 0.55, 1.0), 46, -2, 0.1); // trapdoor: two pilots, a finger to the lips
+    case 18: return P(id, t, cf(0.9, 1.55, 2.8), cf(2.0, 0.45, 1.0), 48, -2, 0.08); // trapdoor: two pilots, a finger to the lips
     case 19: return P(id, t, cf(-1.15, 1.25, -0.05), cf(-2.0, 1.0, -1.45), 44, 2, 0.12); // Morse dots float up
     case 20: return P(id, t, gs(1.5, 1.6, 0.9), gs(1.75, 1.6, -2.2), 44, -2, 0.12); // grey spreads over the south of France
     case 21: return P(id, t, rm(0.95, 1.35, 1.45), rm(0.1, 1.15, -1.4), 44, 2, 0.12); // marching outside; she shoves the radio in
     case 22: return P(id, t, py(5, 1.9, 20), py(-1, 7, -60), 50, 0, 0.04); // huge peaks, two tiny figures
-    case 23: return P(id, t, py(1.25, 0.38, 1.5), py(0.7, 0.18, 0.15), 40, -2, 0.1); // boots: one print normal, one round
+    case 23: return P(id, t, py(1.5, 0.55, 2.3), py(0.7, 0.25, 0.3), 42, -2, 0.08); // boots: one print normal, one round
     case 24: return keyed([ // wind whips the scarf, she leans in and climbs
       { t: t0, pos: py(2.2, 1.35, 2.4), look: py(0.5, 1.25, 0), fov: 42, roll: 2 },
       { t: t0 + 0.05, dur: 1.2, pos: py(1.7, 1.4, 1.9), look: py(0.4, 1.3, -0.3), fov: 42, roll: -1 },
     ], t);
-    case 25: return P(id, t, mh(0.7, 1.25, 1.15), mh(0.05, 1.0, -1.2), 44, -2, 0.1); // the hut: Morse key, a wry look at the leg
+    case 25: return P(id, t, mh(-0.5, 1.4, 1.35), mh(-0.1, 1.1, -1.2), 46, -2, 0.08); // the hut: Morse key, a wry look at the leg
     case 26: return P(id, t, mh(0.25, 1.4, 0.55), mh(0.1, 1.5, -1.0), 44, 2, 0.14); // the glowing words
-    case 27: return P(id, t, ld(0.6, 1.35, 1.35), ld(0.1, 1.15, -1.5), 44, -2, 0.1); // London: he reads, frowns
-    case 28: return P(id, t, ld(1.15, 1.5, 0.45), ld(0.6, 1.45, -1.8), 40, 2, 0.12); // the officer shrugs and points
-    case 29: return P(id, t, ld(-0.1, 1.35, 0.55), ld(-0.2, 1.4, -1.4), 44, -2, 0.12); // typed very seriously
-    case 30: return P(id, t, mh(0.4, 1.15, 0.6), mh(0.0, 1.0, -1.3), 42, 3, 0.12); // she bursts out laughing
+    case 27: return P(id, t, ld(0.5, 1.45, 1.6), ld(0.15, 1.3, -1.6), 46, -2, 0.08); // London: he reads, frowns
+    case 28: return P(id, t, ld(1.1, 1.55, 0.9), ld(0.45, 1.4, -1.75), 42, 2, 0.1); // the officer shrugs and points
+    case 29: return P(id, t, ld(-0.1, 1.5, 1.2), ld(-0.2, 1.5, -1.4), 46, -2, 0.08); // typed very seriously
+    case 30: return P(id, t, mh(-0.55, 1.35, 1.0), mh(-0.25, 1.15, -1.3), 46, 3, 0.1); // she bursts out laughing
     case 31: return P(id, t, py(32.3, 1.0, -16.6), py(30.0, 1.6, -21), 46, -2, 0.1); // sunrise ridge, ESPANA
     case 32: return P(id, t, bc(2.6, 1.3, 2.8), bc(0.2, 0.8, -3.0), 44, 2, 0.1); // night beach landing
     case 33: return P(id, t, fr(-0.2, 1.45, 0.95), fr(0.5, 1.35, -1.6), 42, -2, 0.12); // the mirror: grey dye, headscarf

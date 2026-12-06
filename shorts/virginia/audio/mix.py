@@ -38,7 +38,6 @@ S = {n[:-4]: load(os.path.join(HERE, "sfx", n)) for n in os.listdir(os.path.join
 def fx(name, t, g, **kw):
     if name in S: put(S[name], t, g + SFX_DB, **kw)
 # 1-4 Lyon: rain, her uneven step-tock, boots behind; the tap on Cuthbert
-fx("rain", 0.0, -20, fade_out=0.6, max_len=W(20) - 0.1)
 fx("steps", 0.0, -13, fade_out=0.3, max_len=W(12))
 fx("boots", 0.8, -22, fade_out=0.5, max_len=W(12) - 0.8)
 fx("tok", W(17), -11)

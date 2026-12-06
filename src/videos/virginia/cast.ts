@@ -313,7 +313,7 @@ const fxMorse = (p: Pen, u: number) => {
 };
 /** glowing typed message on a dark band, n characters shown (1200 x 360) */
 const fxTyped = (p: Pen, lines: string[], n: number) => {
-  const g = p.g; g.fillStyle = "rgba(14,16,26,0.82)"; g.beginPath(); g.roundRect(10, 10, 1180, 340, 30); g.fill();
+  const g = p.g; g.fillStyle = "rgba(14,16,26,0.82)"; g.beginPath(); g.roundRect(10, 10, 880, 90 + 130 * lines.length, 30); g.fill();
   g.strokeStyle = "#E0A526"; g.lineWidth = 6; g.stroke();
   let left = n;
   lines.forEach((ln, i) => { const s = ln.slice(0, Math.max(0, left)); left -= ln.length;
@@ -350,6 +350,15 @@ const fxSnowWind = (p: Pen, u: number) => { for (let k = 0; k < 60; k++) { const
 /** gloved fingers counting (soft insert near the hand) */
 const fxCount = (p: Pen, n: number) => { for (let k = 0; k < 5; k++) p.band([[60 + k * 26, 200], [60 + k * 26, k < n ? 70 : 150]], "#4a3a2e", 22, 4, "round"); p.ell(110, 220, 80, 50, "#4a3a2e", 4); };
 
+/** the medal pinned on her coat (design canvas, left chest) */
+const medalPin = (p: Pen) => {
+  const x = 250, y = 600;
+  p.poly([[x - 16, y - 40], [x + 16, y - 40], [x + 16, y - 6], [x - 16, y - 6]], "#1F3F8A", 3);
+  p.band([[x - 12, y - 40], [x - 12, y - 6]], "#c0262c", 3, 0); p.band([[x + 12, y - 40], [x + 12, y - 6]], "#c0262c", 3, 0);
+  p.poly([[x - 7, y - 6], [x + 7, y - 6], [x + 9, y + 30], [x - 9, y + 30]], "#c8964a", 3);
+  p.poly([[x - 22, y + 6], [x + 22, y + 6], [x + 22, y + 18], [x - 22, y + 18]], "#c8964a", 3);
+  p.ell(x, y + 12, 8, 8, "#e0b070", 2.5);
+};
 // ---------------- the shots ----------------
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
@@ -362,7 +371,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const rain = (p: V3) => { const u = Math.round(((t * 3) % 1) * 8) / 8; for (const [dx, dz, s] of [[0, 1.0, 3], [-1.6, -2.5, 4.5], [1.2, -6, 6]] as const) out.fx.push({ key: `rain|${u}`, cw: 600, ch: 1000, draw: (q) => fxRain(q, u), x: p[0] + dx, y: 1.6 + s * 0.2, z: p[2] + dz, w: s * 0.7, h: s, soft: true }); };
   const morse = (p: V3, life = 9) => { const u = Math.round(((t - t0) / life) * 60) / 60; out.fx.push({ key: `morse|${u}`, cw: 300, ch: 600, draw: (q) => fxMorse(q, u), x: p[0], y: p[1] + 0.35, z: p[2], w: 0.35, h: 0.7, soft: true }); };
   const typed = (p: V3, lines: string[], tStart: number, cps: number, w = 1.0) => { const n = Math.max(0, Math.floor((t - tStart) * cps)); if (n <= 0) return;
-    out.fx.push({ key: `typed|${lines[0]}|${n}`, cw: 1200, ch: 360, draw: (q) => fxTyped(q, lines, n), x: p[0], y: p[1], z: p[2], w, h: w * 0.3 }); };
+    const ch = 110 + 130 * lines.length; out.fx.push({ key: `typed|${lines[0]}|${n}`, cw: 900, ch, draw: (q) => fxTyped(q, lines, n), x: p[0], y: p[1], z: p[2], w, h: (w * ch) / 900 }); };
   const crowdMarket = () => {
     for (let q = 0; q < 7; q++) { const dir = q % 2 ? 1 : -1, span = 16, x0 = ((q * 3.7 + (t - sa(13)) * 1.1 * dir) % span + span) % span - span / 2, z = 0.9 + (q % 3) * 0.7 - (q > 3 ? 2.0 : 0);
       add({ i: 30 + q, o: town(q), at: mk(x0, 0, z), mode: "stroll", phase: step(1.8 + q * 0.07), expr: q % 3 ? "neutral" : "smile" }); }
@@ -374,17 +383,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const [vx, vz] = vLyon(t);
       add({ i: 1, o: VIRG, at: ly(vx, 0, vz), mode: "stroll", phase: step(2.3), expr: id === 1 ? [[0, "nervous"], [1.3, "scared"], [2.2, "nervous"]] : "nervous", look: id === 1 && t > 1.3 && t < 2.2 ? -1 : 0 });
       if (id === 1) for (const [dx, dz] of [[-0.6, 0], [0.5, 0.4]]) out.fx.push({ key: "figshadow", cw: 200, ch: 800, draw: fxFigShadow, x: LY[0] + dx, y: 0.02, z: LY[2] - 14 + dz + t * 0.8, w: 0.8, h: 3.4, flat: true, rot: Math.PI + 0.15 });
-      rain(ly(vx, 0, vz));
       break;
     }
     case 3: case 4:
       add({ i: 1, o: VIRG, at: ly(3.8, 0, 0.05), expr: id === 3 ? "scared" : [[0, "neutral"], [W(18), "smile_closed"]], look: id === 3 ? -1 : 0, headTilt: id === 4 ? -10 : 0, tilt: id === 3 ? -3 : 0 });
-      rain(ly(3.0, 0, 0)); break;
+      break;
     // ---------------- the memory ----------------
     case 5: for (let k = 0; k < 5; k++) { const y = 3.2 - (((t - t0) * 0.5 + k * 0.6) % 3.2); out.fx.push({ key: "leafV", cw: 128, ch: 128, draw: fxLeafV, x: FO[0] - 1.2 + k * 0.6, y, z: FO[2] + 1.5 - (k % 2), w: 0.12, h: 0.12, rot: t * 2 + k, soft: true }); } break;
     // ---------------- the State Department ----------------
     case 6: case 7:
-      add({ i: 1, o: VIRG_SUIT, at: of(0.55, 0, 0.25), mode: "sit", expr: id === 6 ? "smile" : [[0, "smile"], [W(39), "nervous"]], prop: id === 6 ? "paper" : null, look: -1 });
+      add({ i: 1, o: VIRG_SUIT, at: id === 6 ? of(0.25, 0.12, -0.1) : of(0.55, 0, 0.25), mode: "sit", expr: id === 6 ? "smile" : [[0, "smile"], [W(39), "nervous"]], prop: id === 6 ? "paper" : null, look: -1 });
       add({ i: 2, o: OFFICIAL, at: of(-0.15, 0.08, -1.8), mode: "sit", expr: id === 6 ? "neutral" : "stern", look: 1, headTilt: id === 7 ? 6 : 0 });
       break;
     case 8: {
@@ -394,9 +402,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     // ---------------- the train ----------------
-    case 9: add({ i: 1, o: VIRG, at: tr(-0.35, 0.02, -0.55), mode: "sit", expr: [[0, "neutral"], [W(49), "smile_closed"]], look: -1 }); break;
+    case 9: add({ i: 1, o: VIRG, at: tr(-0.35, 0.3, -0.22), mode: "sit", expr: [[0, "neutral"], [W(49), "smile_closed"]], look: -1 }); break;
     case 10: {
-      add({ i: 1, o: VIRG, at: tr(-0.35, 0.02, -0.55), mode: "sit", expr: [[0, "smile_closed"], [W(55), "grin"]], look: 1 });
+      add({ i: 1, o: VIRG, at: tr(-0.35, 0.3, -0.22), mode: "sit", expr: [[0, "smile_closed"], [W(55), "grin"]], look: 1 });
       const lift = Math.round(smooth((t - t0 - 0.3) / 0.8) * 12) / 12;
       out.fx.push({ key: `satchel|${lift}`, cw: 500, ch: 400, draw: (q) => fxSatchel(q, lift), x: TR[0] - 0.28, y: 0.72, z: TR[2] - 0.25, w: 0.52, h: 0.42 });
       break;
@@ -424,8 +432,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     case 18:
       add({ i: 1, o: VIRG, at: cf(2.55, 0, 0.55), expr: "whistle", look: -1, wave: 0.0 });
-      add({ i: 12, o: PILOT, at: cf(1.62, -1.0, 1.28), expr: "nervous", look: 1 });
-      add({ i: 13, o: { ...PILOT, hair: "#3a2418" }, at: cf(1.98, -1.05, 1.18), expr: "scared", look: 1, noBlob: true });
+      add({ i: 12, o: PILOT, at: cf(1.65, -0.78, 1.3), expr: "nervous", look: 1 });
+      add({ i: 13, o: { ...PILOT, hair: "#3a2418" }, at: cf(1.95, -0.82, 1.12), expr: "scared", look: 1, noBlob: true });
       break;
     case 19: add({ i: 1, o: VIRG, at: cf(-2.0, 0.02, -2.05), mode: "sit", expr: "neutral", look: 1 }); morse(cf(-1.95, 1.05, -1.6)); break;
     case 21: add({ i: 1, o: VIRG, at: rm(0.45, 0, -0.65), expr: [[0, "scared"], [W(117), "stern"]], look: 1 }); break;
@@ -444,15 +452,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.fx.push({ key: `snowwind|${u}`, cw: 600, ch: 400, draw: (q) => fxSnowWind(q, u), x: PY[0] + 1.0, y: 1.3, z: PY[2] + 0.8, w: 2.4, h: 1.6, soft: true }); break; }
     case 31: add({ i: 1, o: VIRG_SNOW, at: py(30.4, 0, -20.1), expr: [[0, "smile"], [W(167), "grin"]], wave: smooth((t - t0 - 0.2) / 0.4) }); break;
     // ---------------- the mountain hut ----------------
-    case 25: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: [[0, "neutral"], [W(136), "smile_closed"]], look: -1, headTilt: -6 }); morse(mh(0.3, 1.05, -0.92)); break;
-    case 26: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: "smile_closed", look: 1 });
-      typed(mh(0.12, 1.55, -0.75), ["CUTHBERT BEING", "TIRESOME BUT I CAN COPE."], W(138) - 0.1, 14, 0.95); break;
-    case 30: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(0.0, 0.02, -1.45), mode: "sit", expr: [[0, "shock"], [W(161), "laugh"]], tilt: t > W(161) ? 8 + 4 * Math.sin(t * 9) : 0 }); break;
+    case 25: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: [[0, "neutral"], [W(136), "smile_closed"]], look: -1, headTilt: -6 }); morse(mh(0.3, 1.05, -0.92)); break;
+    case 26: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: "smile_closed", look: 1 });
+      typed(mh(0.1, 1.62, -0.6), ["CUTHBERT BEING", "TIRESOME BUT", "I CAN COPE."], W(138) - 0.1, 14, 0.55); break;
+    case 30: add({ i: 1, o: { ...VIRG_SNOW, hat: "bob" }, at: mh(-0.3, 0.22, -1.4), mode: "sit", expr: [[0, "shock"], [W(161), "laugh"]], tilt: t > W(161) ? 8 + 4 * Math.sin(t * 9) : 0 }); break;
     // ---------------- London ----------------
     case 27: case 28: case 29:
-      add({ i: 7, o: OPERATOR, at: ld(-0.2, 0.02, -1.7), mode: "sit", expr: id === 27 ? [[0, "neutral"], [W(149), "nervous"]] : id === 28 ? "nervous" : "stern", look: id === 28 ? 1 : 0, headTilt: id === 27 && t > W(149) ? 8 : 0 });
+      add({ i: 7, o: OPERATOR, at: ld(-0.2, 0.22, -1.55), mode: "sit", expr: id === 27 ? [[0, "neutral"], [W(149), "nervous"]] : id === 28 ? "nervous" : "stern", look: id === 28 ? 1 : 0, headTilt: id === 27 && t > W(149) ? 8 : 0 });
       add({ i: 8, o: LOFFICER, at: ld(0.6, 0, -1.8), expr: id === 28 ? "stern" : "neutral", wave: id === 28 ? (t < W(154) ? 0.2 : 1) : undefined, look: -1, headTilt: id === 28 && t < W(154) ? 10 : 0 });
-      if (id === 29) typed(ld(-0.2, 1.95, -1.3), ["IF CUTHBERT TIRESOME,", "HAVE HIM ELIMINATED."], W(156), 13, 1.05);
+      if (id === 29) typed(ld(-0.2, 1.95, -0.9), ["IF CUTHBERT", "TIRESOME, HAVE", "HIM ELIMINATED."], W(156), 13, 0.62);
       break;
     // ---------------- the beach ----------------
     case 32: add({ i: 1, o: VIRG, at: bc(0.3, 0, lerp(-3.3, -2.3, smooth((t - t0) / 1.4))), mode: "stroll", phase: step(1.6), expr: "stern" });
@@ -473,9 +481,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 37: add({ i: 1, o: VIRG_OLD, at: fm(13.85, 0.02, -1.15), mode: "sit", expr: "stern", look: 1 }); morse(fm(14.35, 0.35, -0.85)); break;
-    case 38: { const u = Math.round(((t - t0) / 3) * 30) / 30; out.fx.push({ key: `motes|${u}`, cw: 400, ch: 600, draw: (q) => fxMotes(q, u), x: OF[0] + 1.0, y: 1.5, z: OF[2] - 0.6, w: 1.4, h: 2.1, soft: true }); break; }
+    case 38: { add({ i: 2, o: { ...OFFICIAL, hair: "#9a9a9a", moustache: "#9a9a9a", brows: "#8a8a8a" }, at: of(-0.15, 0.08, -1.8), mode: "sit", expr: t > W(201) ? "shock" : "nervous", look: 1 });
+      const u = Math.round(((t - t0) / 3) * 30) / 30; out.fx.push({ key: `motes|${u}`, cw: 400, ch: 600, draw: (q) => fxMotes(q, u), x: OF[0] + 1.0, y: 1.5, z: OF[2] - 0.6, w: 1.4, h: 2.1, soft: true }); break; }
     case 40: { const off = t > W(220) ? (t - W(220)) * 1.2 : 0;
-      add({ i: 1, o: VIRG, at: vd(-off, 0, 0), mode: off > 0 ? "stroll" : "stand", phase: step(1.8), expr: [[0, "smile_closed"], [W(216), "smile"]], headTilt: t > W(217) && t < W(219) ? 10 : 0 }); break; }
+      add({ i: 1, o: VIRG, extra: ["medal", medalPin], at: vd(-off, 0, 0), mode: off > 0 ? "stroll" : "stand", phase: step(1.8), expr: [[0, "smile_closed"], [W(216), "smile"]], headTilt: t > W(217) && t < W(219) ? 10 : 0 }); break; }
   }
   return out;
 };
