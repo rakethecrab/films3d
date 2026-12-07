@@ -1,0 +1,129 @@
+{
+ "positive_global_styles": [
+  "cinematic orchestral documentary score",
+  "mountain adventure",
+  "1950s Italian flavour",
+  "instrumental"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "singing",
+  "lyrics",
+  "edm",
+  "rock drums"
+ ],
+ "sections": [
+  {
+   "section_name": "altitude",
+   "positive_local_styles": [
+    "low pulsing synth drone",
+    "wind texture",
+    "tension rising",
+    "dark minor key",
+    "sparse"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 11400,
+   "lines": []
+  },
+  {
+   "section_name": "morning then shadow",
+   "positive_local_styles": [
+    "brief warm string swell",
+    "then turning dark and ominous",
+    "low cellos"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3900,
+   "lines": []
+  },
+  {
+   "section_name": "the expedition",
+   "positive_local_styles": [
+    "adventurous strings and percussion",
+    "mid tempo",
+    "heroic but determined",
+    "1950s expedition film"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 8700,
+   "lines": []
+  },
+  {
+   "section_name": "alone",
+   "positive_local_styles": [
+    "thins out to a single repeating piano note",
+    "sparse",
+    "lonely",
+    "cold"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 7700,
+   "lines": []
+  },
+  {
+   "section_name": "the night",
+   "positive_local_styles": [
+    "near silence",
+    "very soft low sustained string pad",
+    "barely audible",
+    "frozen",
+    "bleak"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 12500,
+   "lines": []
+  },
+  {
+   "section_name": "heroes",
+   "positive_local_styles": [
+    "rising heroic brass fanfare",
+    "proud",
+    "slightly ironic",
+    "celebration"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 6800,
+   "lines": []
+  },
+  {
+   "section_name": "the scandal",
+   "positive_local_styles": [
+    "tense pizzicato strings",
+    "legal drama",
+    "ticking",
+    "building"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 8100,
+   "lines": []
+  },
+  {
+   "section_name": "out",
+   "positive_local_styles": [
+    "very soft fading low string",
+    "almost silent",
+    "ending"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 4900,
+   "lines": []
+  }
+ ]
+}
