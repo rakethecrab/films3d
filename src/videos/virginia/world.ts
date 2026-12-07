@@ -193,11 +193,11 @@ export class World {
   // ---------------- Lyon street at night (LY): street along z, facades at x = +-4.2, doorway recess right at z = 0 ----------------
   private buildLyon(b: Batch) {
     const o = LY, P = (x: number, z: number) => [o[0] + x, o[2] + z] as const;
-    b.add(ground(o[0] - 3.2, o[0] + 3.2, o[2] - 80, o[2] + 14, 0, 4), lam("cobN", () => ({ map: cobbleHD("night", "#4a5268", "#262c3c", "#ffc857") })));
-    macro(b, o[0], o[2] - 30, "#141a2e", 60);
+    b.add(ground(o[0] - 3.2, o[0] + 3.2, o[2] - 80, o[2] + 14, 0, 4), lam("cobN", () => ({ map: cobbleHD("night", "#5a5248", "#2c2822", "#ffc857") })));
+    macro(b, o[0], o[2] - 30, "#1e1a16", 60);
     const kerb = lam("kerbN", () => ({ map: tex(stoneHD("kerbN", ["#6e6a63", "#625e58", "#77736c", "#5a5650"], "#3a3834"), 1, 1) }));
     for (const s of [-1, 1]) { b.add(box(o[0] + s * 3.75, 0.07, o[2] - 33, 1.1, 0.14, 94, 1.5), kerb); }
-    const C = [["#6E6A63", "#2e4a5a"], ["#8a7a62", "#5a3a2a"], ["#7a6e66", "#3a5a4a"], ["#9a8a70", "#6a4a3a"], ["#6a6a72", "#4a3a5a"]];
+    const C = [["#6E6A63", "#5a3a2a"], ["#8a7a62", "#5a3a2a"], ["#7a6e66", "#4a3a28"], ["#9a8a70", "#6a4a3a"], ["#6e6a63", "#4a3a2a"]];
     for (const s of [-1, 1]) for (let k = 0; k < 15; k++) {
       const z = o[2] + 12 - k * 6, ci = (k + (s > 0 ? 2 : 0)) % 5, h = 11 + (k * 7 + (s > 0 ? 3 : 0)) % 4;
       if (s > 0 && k === 2) { // the doorway bay: a recess 1.4 wide, 0.7 deep, 2.4 high at z = 0
@@ -211,9 +211,9 @@ export class World {
         continue;
       }
       b.add(box(o[0] + s * 4.5, h / 2, z - 3, 0.6, h, 6, 0), lam(`facN${ci}`, () => ({ map: facadeHD(`n${ci}`, C[ci][0], C[ci][1], 0.4) })));
-      b.add(box(o[0] + s * 4.5, h + 0.15, z - 3, 0.9, 0.3, 6.04), col("#3e3a40")); // cornice
-      b.add(new THREE.CylinderGeometry(0.0, 1, 1, 4, 1).scale(1.1, 1.6, 4.2).rotateY(Math.PI / 4).translate(o[0] + s * 4.5, h + 1.1, z - 3), lam("roofN", () => ({ map: roofHD("#5a4a5a", true) })));
-      b.add(box(o[0] + s * 4.4, h + 1.7, z - 1.5, 0.5, 1.2, 0.5), col("#4a4048")); // chimney
+      b.add(box(o[0] + s * 4.5, h + 0.15, z - 3, 0.9, 0.3, 6.04), col("#3e3a36")); // cornice
+      b.add(new THREE.CylinderGeometry(0.0, 1, 1, 4, 1).scale(1.1, 1.6, 4.2).rotateY(Math.PI / 4).translate(o[0] + s * 4.5, h + 1.1, z - 3), lam("roofN", () => ({ map: roofHD("#5a4a42", true) })));
+      b.add(box(o[0] + s * 4.4, h + 1.7, z - 1.5, 0.5, 1.2, 0.5), col("#4a4440")); // chimney
     }
     // the red cafe awning + tables on the left, lamps, a bicycle, crates, posters
     const aw = lam("awR", () => ({ map: stripeTex("r", "#A23B32", "#e9dcc4") }));
@@ -588,7 +588,7 @@ export class World {
     const [fn, ff] = inside ? [200, 2000] : FOG[s.set] ?? [100, 1000];
     this.fog.near = fn; this.fog.far = ff;
     scene.fog = this.fog; scene.background = null;
-    const cloudy = !inside && s.light !== "night";
+    const cloudy = !inside && s.light !== "night" && s.light !== "nightw";
     this.clouds.forEach((m, i) => {
       m.visible = cloudy;
       const a = (i / 12) * Math.PI * 2 + 0.3 + t * 0.002, d = 640 + (i % 3) * 60, w = 140 + (i % 4) * 34;
@@ -597,7 +597,7 @@ export class World {
     });
     // painted streak clouds low in the sky, the sun disc by day, moon + stars at night (placed around the view direction)
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd); const yaw = Math.atan2(fwd.z, fwd.x);
-    const skyOn = !inside, isNight = s.light === "night", warm = s.light === "sunrise" || s.light === "dusk", dayish = skyOn && !isNight;
+    const skyOn = !inside, isNight = s.light === "night" || s.light === "nightw", warm = s.light === "sunrise" || s.light === "dusk", dayish = skyOn && !isNight;
     const place = (m: THREE.Object3D, az: number, el: number, d: number) => { m.position.set(cam.position.x + Math.cos(az) * Math.cos(el) * d, cam.position.y + Math.sin(el) * d, cam.position.z + Math.sin(az) * Math.cos(el) * d); m.lookAt(cam.position); };
     this.streaks.forEach((m, i) => {
       m.visible = dayish;

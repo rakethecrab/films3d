@@ -189,7 +189,7 @@ const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: {
 /** ground shadow under a standing / sitting card (review rounds 2-4), multiply, blue-violet: a TIGHT contact pool right under
  *  the feet (~.5 on screen at the core) so nobody floats, plus by day (cards cast no real shadow) a lighter soft tail
  *  stretched AWAY from the sun, length ~1.6 m / tan(sun elevation), capped. Golden: world.ts casts real card shadows. */
-const CONTACT: Record<LightName, [number, number, number]> = { day: [0.2, 0.21, 0.33], night: [0.25, 0.25, 0.4], sepia: [0.35, 0.3, 0.25], lamp: [0.28, 0.24, 0.24], harsh: [0.25, 0.28, 0.3], candle: [0.28, 0.24, 0.24], snow: [0.35, 0.42, 0.6], dusk: [0.3, 0.32, 0.5], radio: [0.25, 0.3, 0.3], sunrise: [0.3, 0.26, 0.4], morning: [0.28, 0.27, 0.33], barn: [0.3, 0.26, 0.24], dusty: [0.3, 0.27, 0.27], spot: [0.15, 0.15, 0.2] };
+const CONTACT: Record<LightName, [number, number, number]> = { day: [0.2, 0.21, 0.33], night: [0.25, 0.25, 0.4], nightw: [0.3, 0.27, 0.25], sepia: [0.35, 0.3, 0.25], lamp: [0.28, 0.24, 0.24], harsh: [0.25, 0.28, 0.3], candle: [0.28, 0.24, 0.24], snow: [0.35, 0.42, 0.6], dusk: [0.3, 0.32, 0.5], radio: [0.25, 0.3, 0.3], sunrise: [0.3, 0.26, 0.4], morning: [0.28, 0.27, 0.33], barn: [0.3, 0.26, 0.24], dusty: [0.3, 0.27, 0.27], spot: [0.15, 0.15, 0.2] };
 const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");

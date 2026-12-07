@@ -29,7 +29,7 @@ const CUTS = [0, 7, 12, 16, 20, 31, 37, 41, 45, 52, 59, 66, 71, 78, 86, 92, 98, 
 const SETS: SetName[] = ["lyon", "lyon", "lyon", "lyon", "forest", "office", "office", "office", "train", "train", "gestapo", "gestapo",
   "market", "market", "market", "market", "cafe", "cafe", "cafe", "gestapo", "room", "pyr", "pyr", "pyr", "mhut", "mhut", "london", "london", "london", "mhut",
   "pyr", "beach", "farmroom", "farmroom", "farm", "farm", "farm", "office", "void", "void"];
-const LIGHT: LightName[] = ["night", "night", "night", "night", "sepia", "lamp", "lamp", "lamp", "night", "night", "harsh", "harsh",
+const LIGHT: LightName[] = ["nightw", "nightw", "nightw", "nightw", "sepia", "lamp", "lamp", "lamp", "night", "night", "harsh", "harsh",
   "day", "day", "day", "day", "candle", "candle", "candle", "harsh", "night", "snow", "snow", "dusk", "candle", "candle", "radio", "radio", "radio", "candle",
   "sunrise", "night", "morning", "morning", "morning", "morning", "barn", "dusty", "spot", "spot"];
 export const SHOTS: ShotDef[] = CUTS.map((wi, k) => ({

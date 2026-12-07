@@ -3,7 +3,7 @@
 // day = ocean surface / hatch daylight, cabin = the sphere's own white lamps, red = emergency lamp, deep = sea floor
 // (blue downwelling light). lit/shade/lift are LINEAR multipliers for shade.ts.
 type C3 = [number, number, number];
-export type LightName = "day" | "night" | "sepia" | "lamp" | "harsh" | "candle" | "snow" | "dusk" | "radio" | "sunrise" | "morning" | "barn" | "dusty" | "spot";
+export type LightName = "day" | "night" | "nightw" | "sepia" | "lamp" | "harsh" | "candle" | "snow" | "dusk" | "radio" | "sunrise" | "morning" | "barn" | "dusty" | "spot";
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;
@@ -25,7 +25,9 @@ const day: LightPreset = {
 export const LIGHTS: Record<LightName, LightPreset> = {
   day,                                                                     // Lyon market: crisp spring sun
   night: { ...day, az: 150, el: 40, lit: [1.5, 1.1, 0.62], shade: [0.18, 0.22, 0.44], lift: [0.05, 0.06, 0.14], charTint: [0.98, 0.88, 0.74], charShade: 0.8,
-    sideTint: [0.62, 0.7, 1.0], fog: "#1e2742" },                          // lamplit rainy night: warm pools vs cold blue
+    sideTint: [0.62, 0.7, 1.0], fog: "#1e2742" },
+  nightw: { ...day, az: 150, el: 40, lit: [1.55, 1.3, 0.95], shade: [0.34, 0.3, 0.27], lift: [0.06, 0.055, 0.05], charTint: [1.0, 0.92, 0.82], charShade: 0.85,
+    sideTint: [1.0, 0.94, 0.86], fog: "#2a241e" },                         // user: Lyon night with no blue at all, warm lamplight on neutral dark                          // lamplit rainy night: warm pools vs cold blue
   sepia: { ...day, az: 40, el: 20, lit: [1.5, 1.3, 1.0], shade: [0.6, 0.52, 0.42], charTint: [1.0, 0.92, 0.8], fog: "#d8c4a0" }, // the memory
   lamp: { ...day, az: 120, el: 45, lit: [1.62, 1.32, 0.92], shade: [0.42, 0.33, 0.3], charTint: [1.0, 0.92, 0.8], fog: "#5a3a28" }, // State Dept lamplight
   harsh: { ...day, az: 160, el: 75, lit: [1.5, 1.52, 1.46], shade: [0.36, 0.42, 0.42], charTint: [0.96, 0.98, 0.96], fog: "#4c5a52" }, // bare white bulb
@@ -50,6 +52,7 @@ const sk = (c: string[], e = [0, 4, 12, 25, 60]) => ({ c, e });
 const flatSky = (c: string) => sk([c, c, c, c, c]);
 export const LOOK: Record<LightName, WorldLook> = {
   day: { ...dayLook, sky: sk(["#d4e6f0", "#b4d6ec", "#8cc0e4", "#6eaadc", "#5a96d0"]) },
+  nightw: { ...dayLook, sky: sk(["#3e3830", "#332e28", "#2a2622", "#221f1c", "#1c1a18"]), sat: 0.9, cloud: { lit: "#6a6058", mid: "#4a443e", shade: "#3a3632" } },
   night: { ...dayLook, sky: sk(["#3a4366", "#2c355a", "#20294a", "#18203e", "#141a2e"]), sat: 0.9 },
   sepia: { ...dayLook, sky: sk(["#ecdcb8", "#e6d4ae", "#dccaa2", "#d2c098", "#c8b68e"]), sat: 0.35 },
   lamp: { ...dayLook, sky: flatSky("#5a3a28") },
@@ -67,7 +70,7 @@ export const LOOK: Record<LightName, WorldLook> = {
 // house v2: soft cel shading. Shadows are the same hue ~25-35 % darker on screen (~0.46-0.5 x lit in linear), so every
 // preset's shade is raised toward that, and the camera-facing lift is a little stronger.
 for (const k of Object.keys(LIGHTS) as LightName[]) {
-  if (k === "night" || k === "spot") continue; // the night keeps its indigo shadows (lantern pools vs cool blue)
+  if (k === "night" || k === "nightw" || k === "spot") continue; // the night keeps its indigo shadows (lantern pools vs cool blue)
   const L = LIGHTS[k];
   L.shade = [Math.max(L.shade[0], L.lit[0] * 0.48), Math.max(L.shade[1], L.lit[1] * 0.48), Math.max(L.shade[2], L.lit[2] * 0.5)];
   L.charShade = Math.max(L.charShade, 0.9);
