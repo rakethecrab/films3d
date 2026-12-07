@@ -313,7 +313,6 @@ export class World {
     // the bivouac step: an ice block whose top is the step and whose front is the drop
     const ice = lam("iceBlk", () => ({ map: snowK2HD("ice", "#dce8f4", "#a8c2e2") }));
     b.add(boxGeo(V(o[0] + STEP[0] - 1.5, STEP[1] - 1.6, o[2] + STEP[2] - 0.6), V(o[0] + STEP[0] + 1.5, STEP[1], o[2] + STEP[2] + 0.46), 1.5), ice);
-    for (let i = 0; i < 7; i++) b.add(new THREE.ConeGeometry(0.05, 0.22 + rnd(i, 31) * 0.2, 5).rotateX(Math.PI).translate(o[0] + STEP[0] - 1.3 + i * 0.42, STEP[1] - 0.12 - rnd(i, 31) * 0.1, o[2] + STEP[2] + 0.47), col("#d8ecfa"));
     // the tent on its ledge: canvas walls, a glowing interior, the masks hanging from the ridge pole, the pennant
     const [tx, ty, tz] = [o[0] + TENT[0], TENT[1], o[2] + TENT[2]], tw = 1.8, th = 1.35, td = 2.2;
     const canvas = lam("tentY", () => ({ map: tentTex(), side: THREE.DoubleSide })), warm = flat("tentGlow", () => ({ color: new THREE.Color(2.6, 1.55, 0.6), toneMapped: true, side: THREE.DoubleSide }));
