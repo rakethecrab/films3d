@@ -244,7 +244,7 @@ export const kickAt = (_t: number) => 0;
 type Dof = { cInf: number; focus?: V3 };
 /** background blur per shot (user, Dec 2026: "blur the background in most of the shots"): blur-disc radius at infinity
  *  in px at 1080x1920; focus defaults to the camera's look target */
-const DOF: Record<number, number> = { 1: 12, 2: 10, 3: 6, 4: 10, 5: 12, 6: 10, 7: 7, 8: 10, 9: 12, 10: 3, 11: 9, 12: 11, 13: 8, 14: 4, 15: 10, 16: 6, 17: 3, 18: 3,
+const DOF: Record<number, number> = { 1: 12, 2: 10, 3: 0, 4: 10, 5: 12, 6: 10, 7: 7, 8: 0, 9: 12, 10: 3, 11: 9, 12: 11, 13: 8, 14: 4, 15: 10, 16: 6, 17: 3, 18: 3,
   19: 9, 20: 8, 21: 12, 22: 9, 23: 11, 24: 10, 25: 7, 26: 10, 27: 9, 28: 9, 29: 8, 30: 7, 31: 9, 32: 11, 33: 9, 34: 6, 35: 10, 36: 11, 37: 7 };
 export const dofAt = (id: number, f: number): Dof => {
   const t = f / FPS, x = id === SPLIT_ID ? 4 : id;
