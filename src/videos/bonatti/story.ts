@@ -188,7 +188,7 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0 + 1.15, dur: 0.6, pos: rg(2.1, 2.5, 1.35), look: rg(0.2, -1.6, 1.0), fov: 42 },
     ], t);
     case 6: return P(id, t, add3(STEP, [0.6, 0.85, 3.0]), add3(STEP, [-0.2, 0.6, 0]), 42, 0.12); // dawn: a snowman with one eye opening
-    case 7: return P(id, t, pz(0.6, 2.3, 6.4), pz(0.3, 1.2, -1.0), 50, 0.12); // the crowd turns and points
+    case 7: return P(id, t, pz(0.55, 1.55, 4.9), pz(0.3, 1.45, -1.5), 50, 0.12); // the crowd turns and points
     case 8: return P(id, t, pz(5.0, 1.55, 2.6), pz(6.1, 1.35, -1.4), 44, 0.08); // the kiosk: the paper slams the lens
     case 9: return P(id, t, rg(0.95, 2.75, 1.0), rg(0.6, 0.7, 0.3), 42, 0.15); // the bottles in the snow, a red "?"
     case 10: return keyed([ // drone fly-through over the tents, tilt up to K2
@@ -202,7 +202,7 @@ export const camAt = (id: number, f: number): Cam => {
     ], t);
     case 12: return P(id, t, bc(6.7, 1.15, 3.3), bc(6.2, 1.05, 0.9), 44, 0.1); // bottles buckled, he heaves
     case 13: return P(id, t, rg(0.3, 3.8, 1.6), rg(0.1, -14, -5.5), 54, 0.06); // behind the two, up the slope to the pair far above, the dotted route drawing itself
-    case 14: return P(id, t, rg(38, -28, 4), rg(17, -37, 2.5), 52, 0.05); // time-lapse from the side
+    case 14: return P(id, t, rg(24, -22, 2.2), rg(17.5, -33, 3.0), 46, 0.1); // time-lapse: low beside the route, ice towers framing the zig-zag
     case 15: return P(id, t, rg(0.5, -1.9, 1.3), rg(0.2, 2.2, 0.9), 48, 0.1); // on the empty shoulder: they come up over the edge to nothing
     case 16: return keyed([ // crane up over the rock band to the hidden tent; hold on the masks
       { t: t0, pos: rg(1.5, 1.4, 2.0), look: rg(2.6, -9, 2.5), fov: 46 },
@@ -244,10 +244,10 @@ export const kickAt = (_t: number) => 0;
 type Dof = { cInf: number; focus?: V3 };
 /** background blur per shot (user, Dec 2026: "blur the background in most of the shots"): blur-disc radius at infinity
  *  in px at 1080x1920; focus defaults to the camera's look target */
-const DOF: Record<number, number> = { 1: 12, 2: 10, 3: 0, 4: 10, 5: 12, 6: 10, 7: 7, 8: 0, 9: 12, 10: 3, 11: 9, 12: 11, 13: 8, 14: 4, 15: 10, 16: 6, 17: 3, 18: 3,
-  19: 9, 20: 8, 21: 12, 22: 9, 23: 11, 24: 10, 25: 7, 26: 10, 27: 9, 28: 9, 29: 8, 30: 7, 31: 9, 32: 11, 33: 9, 34: 6, 35: 10, 36: 11, 37: 7 };
+const DOF: Record<number, number> = { 1: 26, 2: 22, 3: 0, 4: 22, 5: 26, 6: 22, 7: 16, 8: 0, 9: 26, 10: 18, 11: 24, 12: 26, 13: 20, 14: 14, 15: 22, 16: 22, 17: 10, 18: 10,
+  19: 20, 20: 18, 21: 26, 22: 20, 23: 24, 24: 22, 25: 18, 26: 24, 27: 22, 28: 22, 29: 20, 30: 16, 31: 20, 32: 24, 33: 20, 34: 10, 35: 22, 36: 24, 37: 16 };
 export const dofAt = (id: number, f: number): Dof => {
   const t = f / FPS, x = id === SPLIT_ID ? 4 : id;
-  const focus: V3 | undefined = id === 13 ? rg(0.2, 1.4, 1.2) : id === 19 ? rg(0.55, -0.6, 1.1) : id === 9 ? rg(0.65, 1.25, 0.15) : undefined;
-  void t; return { cInf: x === 4 ? 10 : DOF[x] ?? 8, focus };
+  const focus: V3 | undefined = id === 10 ? at(BC, 0, 1.2, 1.0) : id === 16 ? add3(TENT, [0, 0.8, 0.6]) : id === 14 ? rg(...zig(t, 0), 1.2) : id === 13 ? rg(0.2, 1.4, 1.2) : id === 19 ? rg(0.55, -0.6, 1.1) : id === 9 ? rg(0.65, 1.25, 0.15) : undefined;
+  return { cInf: x === 4 ? 22 : DOF[x] ?? 18, focus };
 };

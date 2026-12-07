@@ -309,8 +309,13 @@ const fxConfetti = (p: Pen, u: number) => { const C = ["#009246", "#ffffff", "#C
 /** chalk circle drawing itself (600 x 200) */
 const fxChalk = (p: Pen, u: number) => { const pts: [number, number][] = []; for (let i = 0; i <= 40 * u; i++) { const a = rad2(-200 + (i / 40) * 370); pts.push([300 + 270 * Math.cos(a), 100 + 70 * Math.sin(a)]); } if (pts.length > 1) p.stroke(pts, 12, "#f4f4ec"); };
 /** a dark seated silhouette inside the glowing tent (300 x 400) */
-const fxSilh = (p: Pen, hood: boolean, lean = 0) => { const c = "#3a2a14"; p.g.save(); p.g.translate(150, 380); p.g.rotate(lean); p.g.translate(-150, -380);
-  p.ell(150, 300, 95, 90, c, 0); p.ell(150, 150, hood ? 84 : 72, hood ? 84 : 72, c, 0); p.g.restore(); };
+const fxSilh = (p: Pen, hood: boolean, lean = 0) => { const c = "#5a3a14", g = p.g; g.save(); g.translate(150, 400); g.rotate(lean); g.translate(-150, -400);
+  // a seated climber's shadow on the canvas: bean body with shoulders, neck, round head, a hood or a beanie bobble, one arm cupped to the mouth
+  g.fillStyle = c; g.beginPath(); g.moveTo(60, 400); g.bezierCurveTo(50, 300, 70, 225, 150, 220); g.bezierCurveTo(230, 225, 250, 300, 240, 400); g.closePath(); g.fill();
+  g.fillRect(138, 190, 24, 40); g.beginPath(); g.arc(150, 140, 62, 0, 7); g.fill();
+  if (hood) { g.beginPath(); g.arc(150, 132, 74, Math.PI * 0.9, Math.PI * 2.1); g.fill(); } else { g.beginPath(); g.arc(150, 70, 16, 0, 7); g.fill(); g.fillRect(92, 100, 116, 22); }
+  g.strokeStyle = c; g.lineWidth = 14; g.lineCap = "round"; g.beginPath(); g.moveTo(215, 250); g.quadraticCurveTo(250, 200, 205, 160); g.stroke();
+  g.beginPath(); g.arc(205, 158, 16, 0, 7); g.fill(); g.restore(); };
 /** POV: two red mittens on the ice-axe shaft (1000 x 600) */
 const fxPov = (p: Pen) => { p.band([[620, 600], [520, 40]], "#A0703C", 46, 9, "round");
   p.poly([[380, 70], [520, 20], [690, 60], [560, 90]], "#8A939B", 9);
@@ -390,6 +395,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------- the flash-forward: a thief ----------------
     case 7: {
       const turn = t > t0 + 0.35, hop = turn && t < t0 + 0.55 ? 0.08 * Math.sin(((t - t0 - 0.35) / 0.2) * Math.PI) : 0;
+      for (let k = 0; k < 7; k++) add({ i: 90 + k, o: town(k + 7), at: pz(-2.8 + k * 0.95, 0, -5.0 - (k % 2) * 0.6), expr: turn ? "stern" : "neutral", look: turn ? 0 : (k % 2 ? -1 : 1), headTilt: turn ? 0 : 6 });
       for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) { const q = r * 5 + k, x = -2.2 + k * 1.05 + (r % 2) * 0.5, z = -0.8 - r * 1.4;
         add({ i: 40 + q, o: town(q), at: pz(x, hop * (q % 2 ? 1 : 0.6), z), expr: turn ? (q % 3 ? "stern" : "angry") : "neutral", look: turn ? 0 : (q % 2 ? 1 : -1), wave: turn && q % 2 === 0 ? 0.25 : undefined }); }
       break;
@@ -443,12 +449,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       add({ i: 2, o: MAHDI, at: rg(0.95, z + 0.35), mode: arrived ? "stand" : "march", phase: step(1.3) + 0.4, expr: arrived ? "nervous" : "determined", look: -sw, headTilt: -6 * sw });
       break;
     }
-    case 16: case 37: {
-      const lean = id === 37 ? 0 : 0;
-      out.fx.push({ key: `silhA${lean}`, cw: 300, ch: 400, draw: (q) => fxSilh(q, false, lean), x: TENT[0] - 0.42, y: TENT[1] + 0.32, z: TENT[2] - 0.55, w: 0.42, h: 0.56 });
-      out.fx.push({ key: "silhB", cw: 300, ch: 400, draw: (q) => fxSilh(q, true), x: TENT[0] + 0.45, y: TENT[1] + 0.32, z: TENT[2] - 0.6, w: 0.42, h: 0.56 });
-      break;
-    }
+    case 16: case 37: break; // the masks alone, nothing else in the tent to read
     case 17: case 18: {
       add({ i: 1, o: BON, at: rg(0.1, 0.9), expr: "nervous" });
       add({ i: 2, o: MAHDI, at: rg(1.0, 1.1 + 0.05 * Math.sin(t * 3)), expr: "nervous" });
