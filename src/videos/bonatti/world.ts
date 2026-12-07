@@ -8,7 +8,7 @@ import { cloudHD, stoneHD, water, roofHD } from "./paint";
 import { sandHD } from "./tex";
 import { canvasHD, greyRockHD, mountainHD, macroHD, streakHD, moonHD, crateHD } from "./ptex";
 import { cobbleHD, facadeHD, plasterHD, brickWallHD, floorV } from "./vtex";
-import { k2RockTex, crateK2Tex, rosterTex, tricolourTex, newsTex, plateTex, reportTex, thermoTex, labelTex, tentTex, cloudSeaHD, k2FaceHD, snowK2HD, moraineHD,
+import { k2RockTex, crateK2Tex, rosterTex, tricolourTex, newsTex, plateTex, reportTex, thermoTex, labelTex, tentTex, cloudSeaHD, k2FaceHD, glacierHD, iceHD, snowK2HD, moraineHD,
   buntingTex, k2PhotoTex, kioskTex, walnutHD } from "./btex";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
@@ -144,6 +144,41 @@ const terrain = (b: Batch, o: V3, x0: number, x1: number, z0: number, z1: number
 };
 const rock = (b: Batch, x: number, y: number, z: number, r: number, seed: number, m: THREE.Material, sy = 0.75) =>
   b.add(new THREE.DodecahedronGeometry(r, 1).scale(1.3 + rnd(seed, 1) * 0.4, sy, 1 + rnd(seed, 2) * 0.3).rotateY(rnd(seed, 3) * 6).translate(x, y + r * sy * 0.35, z), m);
+/** an ice serac cluster: tilted blue ice towers with snow caps */
+const serac = (b: Batch, x: number, y: number, z: number, s: number, seed: number) => {
+  const ice = lam("iceSerac", () => ({ map: iceHD("a") })), cap = col("#f6f9fd");
+  const n = 3 + Math.floor(rnd(seed, 1) * 4);
+  for (let k = 0; k < n; k++) {
+    const h = s * (0.7 + rnd(seed, k + 2) * 1.1), r = s * (0.22 + rnd(seed, k + 9) * 0.18), dx = (rnd(seed, k + 15) - 0.5) * s * 1.2, dz = (rnd(seed, k + 21) - 0.5) * s * 0.9;
+    const m = mat4(x + dx, y, z + dz, rnd(seed, k + 27) * 6, (rnd(seed, k + 33) - 0.5) * 0.25, (rnd(seed, k + 39) - 0.5) * 0.3);
+    b.add(new THREE.CylinderGeometry(r * 0.75, r, h, 5).translate(0, h / 2 - s * 0.1, 0), ice, m);
+    b.add(new THREE.SphereGeometry(r * 0.95, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.05, 0.45, 1.05).translate(0, h - s * 0.1, 0), cap, m);
+  }
+};
+/** a glaciated peak: a ridged main cone (arêtes, not a smooth pyramid), side peaks and buttresses sticking out, ice towers on its shoulders */
+const massif = (b: Batch, x: number, y0: number, z: number, rad: number, hgt: number, seed: number, detail = true) => {
+  const gm = lam("glacier", () => ({ map: tex(glacierHD("a"), 3, 2) })), gm2 = lam("glacier2", () => ({ map: tex(glacierHD("b", "#e6edf6", "#a9c2e2", "#56739f"), 2, 2) }));
+  const peak = (px: number, pz: number, r: number, h: number, sd: number, m: THREE.Material, lean = 0) => {
+    const g = new THREE.ConeGeometry(r, h, 36, 12), P = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < P.count; i++) { const vx = P.getX(i), vz = P.getZ(i), v = P.getY(i) / h + 0.5, a = Math.atan2(vz, vx);
+      const ridge = Math.pow(Math.abs(Math.sin(2.5 * a + sd)), 0.6), k = 0.78 + 0.34 * ridge + 0.07 * Math.sin(9 * a + v * 8 + sd) + 0.05 * Math.sin(17 * a + sd * 3) * (1 - v);
+      P.setX(i, vx * k + lean * v * r * 0.25); P.setZ(i, vz * k); P.setY(i, P.getY(i) + 0.04 * h * Math.sin(5 * a + sd) * (1 - v) * v); }
+    g.computeVertexNormals(); g.translate(px, y0 + h / 2, pz); b.add(g, m);
+  };
+  peak(x, z, rad, hgt, seed, gm);
+  // two high shoulders breaking the pyramid outline
+  for (const [a, k] of [[seed * 2.1, 0.72], [seed * 2.1 + 2.4, 0.6]] as const) peak(x + Math.cos(a) * rad * 0.34, z + Math.sin(a) * rad * 0.34 + rad * 0.15, rad * 0.5, hgt * k, seed + a, gm2, Math.cos(a));
+  const n = 6;
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rnd(seed, i) * 0.8, d = rad * (0.42 + rnd(seed, i + 7) * 0.3);
+    peak(x + Math.cos(a) * d, z + Math.sin(a) * d, rad * (0.3 + rnd(seed, i + 3) * 0.16), hgt * (0.42 + rnd(seed, i + 5) * 0.28), seed + i * 1.7, i % 2 ? gm2 : gm, Math.cos(a)); }
+  // buttress ridges running down from the summit like spines
+  for (let i = 0; i < 4; i++) { const a = rnd(seed, i + 40) * Math.PI * 2, L = rad * 0.9;
+    const g = new THREE.CylinderGeometry(0, rad * 0.09, L, 5).rotateZ(Math.PI / 2).translate(L / 2, 0, 0); // a spine along +x, tip at the summit end
+    b.add(g, gm2, mat4(x, y0 + hgt * 0.45, z, -a, 0, -Math.atan2(hgt * 0.5, L)));
+  }
+  if (detail) for (let i = 0; i < 10; i++) { const a = rnd(seed, i + 60) * Math.PI * 2, v = 0.12 + rnd(seed, i + 61) * 0.3, r = rad * (1 - v) * 0.92;
+    serac(b, x + Math.cos(a) * r, y0 + v * hgt - hgt * 0.01, z + Math.sin(a) * r, hgt * 0.035, seed * 10 + i); }
+};
 /** a ridge tent (prism, ridge along z, door at +z), w wide, h high, d deep */
 const ridgeTent = (b: Batch, x: number, y: number, z: number, w: number, h: number, d: number, m: THREE.Material, ry = 0) => {
   const s = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, h)]);
@@ -166,6 +201,7 @@ export class World {
   private clouds: THREE.Mesh[] = []; private streaks: THREE.Mesh[] = []; private sunDisc!: THREE.Mesh; private moon!: THREE.Mesh; private stars!: THREE.Points;
   private thermo = new THREE.Group(); private liquid!: THREE.Mesh;
   private bottles = new THREE.Group(); private rollers: THREE.Mesh[] = []; private papers: THREE.Mesh[] = [];
+  private mist: THREE.Mesh[] = [];
   private report!: THREE.Mesh; private reportMats: THREE.Material[] = []; private flag!: THREE.Mesh; private masks = new THREE.Group();
 
   constructor() {
@@ -201,6 +237,12 @@ export class World {
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
       this.stars = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff6dc", size: 3.2, sizeAttenuation: false, fog: false, depthWrite: false })); this.stars.frustumCulled = false; }
     for (const m of [this.sunDisc, this.moon, this.stars]) { m.layers.set(NOINK); m.renderOrder = 0; R.add(m); }
+    { const cv = document.createElement("canvas"); cv.width = 512; cv.height = 128; const g = cv.getContext("2d")!;
+      for (let i = 0; i < 14; i++) { const x = 60 + i * 30, y = 64 + Math.sin(i * 1.7) * 14, gr = g.createRadialGradient(x, y, 0, x, y, 64);
+        gr.addColorStop(0, "rgba(255,255,255,0.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 128); }
+      const mt = new THREE.CanvasTexture(cv);
+      for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mt, transparent: true, depthWrite: false, fog: false, opacity: 0.5 }));
+        m.layers.set(NOINK); m.renderOrder = 1; this.mist.push(m); R.add(m); } }
     const b = new Batch();
     this.buildHigh(b); this.buildSlope(b); this.buildRidge(b); this.buildSummit(b); this.buildCamp(b); this.buildBeach(b); this.buildPiazza(b);
     this.buildPress(b); this.buildCourt(b); this.buildStudy(b);
@@ -214,7 +256,7 @@ export class World {
     b.add(ground(-1400, 2800, -1300, 1300, -45, 160), lam("csea", () => ({ map: cloudSeaHD("a", "#f4f6fb", "#d6deee", "#aebcd8") })));
     const ring = (o: V3, n: number, r0: number, r1: number, seed: number) => {
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rnd(i, seed) * 0.3, r = r0 + rnd(i, seed + 1) * (r1 - r0), rad = 90 + rnd(i, seed + 2) * 110;
-        const m = new THREE.Group(); void m; mountain(b, o[0] + Math.cos(a) * r, o[2] + Math.sin(a) * r, rad * 1.6, 260 + rnd(i, seed + 3) * 320, i + seed, 4, 1, -60); }
+        massif(b, o[0] + Math.cos(a) * r, -60, o[2] + Math.sin(a) * r, rad * 1.6, 260 + rnd(i, seed + 3) * 320, i + seed, false); }
     };
     // pull the cones down so their bases sit in the cloud sea
     const tmp = new Batch(); void tmp;
@@ -225,20 +267,44 @@ export class World {
     const o = RG, snow = lam("snowK2", () => ({ map: snowK2HD("a") }));
     terrain(b, o, -70, 70, -90, 30, 0.5, hRG, snow, 7);
     const face = lam("k2face", () => ({ map: k2FaceHD("a") })), dark = lam("k2dark", () => ({ map: k2FaceHD("b", "#2B2626", "#3a3232", "#EAF0F7") }));
-    // the black rock band across the slope (z -9.5 .. -13), with a gully at x 2..5 the crane rises through
+    // the ice band across the slope (z -9.5 .. -13): seracs and snow-capped ice blocks, a few dark rocks, a gully at x 2..5 the crane rises through
+    const iceB = lam("iceSerac", () => ({ map: iceHD("a") }));
     for (let i = 0; i < 46; i++) { const x = -22 + i * 1.0 + rnd(i, 3) * 0.6, z = -10 - rnd(i, 4) * 3.2; if (x > 1.6 && x < 5.4 && rnd(i, 5) < 0.7) continue;
-      rock(b, o[0] + x, hRG(x, z) - 0.2, o[2] + z, 0.7 + rnd(i, 6) * 1.0, i, i % 3 ? face : dark, 0.9); }
-    // rocks behind and beside the tent ledge so it reads as tucked in
+      if (i % 5 === 0) rock(b, o[0] + x, hRG(x, z) - 0.2, o[2] + z, 0.5 + rnd(i, 6) * 0.6, i, dark, 0.8);
+      else if (i % 2) serac(b, o[0] + x, hRG(x, z), o[2] + z, 1.0 + rnd(i, 6) * 1.0, i);
+      else rock(b, o[0] + x, hRG(x, z) - 0.25, o[2] + z, 0.7 + rnd(i, 6) * 0.8, i, iceB, 0.8); }
+    // ice towers behind and beside the tent ledge so it reads as tucked in
     for (let i = 0; i < 14; i++) { const a = -0.3 - (i / 13) * 2.6, x = TENT[0] + Math.cos(a) * (3.4 + rnd(i, 7)), z = TENT[2] + Math.sin(a) * (2.6 + rnd(i, 8));
-      rock(b, o[0] + x, hRG(x, z) - 0.1, o[2] + z, 0.5 + rnd(i, 9) * 0.8, i + 50, dark, 1.0); }
+      if (i % 2) serac(b, o[0] + x, hRG(x, z) - 0.1, o[2] + z, 0.7 + rnd(i, 9) * 0.7, i + 50); else rock(b, o[0] + x, hRG(x, z) - 0.15, o[2] + z, 0.5 + rnd(i, 9) * 0.6, i + 50, iceB, 1.0); }
+    // crevasses (dark blue slits with snow lips) and big serac fields further up the slope
+    for (let i = 0; i < 26; i++) { const x = -38 + rnd(i, 81) * 76, z = -20 - rnd(i, 82) * 60; if (x > 13 && x < 26 && z < -22 && z > -44) continue;
+      const w = 2 + rnd(i, 83) * 5, ry = (rnd(i, 84) - 0.5) * 0.4, y = hRG(x, z);
+      b.add(new THREE.PlaneGeometry(w, 0.35).rotateX(-Math.PI / 2 + 0.5).rotateY(ry).translate(o[0] + x, y + 0.03, o[2] + z), col("#3e5e92"));
+      b.add(new THREE.CapsuleGeometry(0.12, w, 3, 6).rotateZ(Math.PI / 2).rotateY(ry).translate(o[0] + x, y + 0.08, o[2] + z + 0.2), snow); }
+    for (let i = 0; i < 30; i++) { const x = -45 + rnd(i, 91) * 90, z = -18 - rnd(i, 92) * 70; if ((x > 12 && x < 27 && z < -22 && z > -44) || Math.hypot(x - TENT[0], z - TENT[2]) < 5) continue;
+      serac(b, o[0] + x, hRG(x, z), o[2] + z, 1.2 + rnd(i, 93) * 2.2, 300 + i); }
     // scattered stones and spindrift humps across the slope (keep the shoulder and the step clear)
     for (let i = 0; i < 160; i++) { const x = -40 + rnd(i, 21) * 80, z = -80 + rnd(i, 22) * 86;
       if (Math.hypot(x, z) < 6.5 || Math.hypot(x - STEP[0], z - STEP[2]) < 2.6 || Math.hypot(x - TENT[0], z - TENT[2]) < 3.2 || (x > 14 && x < 24 && z < -24 && z > -42)) continue;
-      if (i % 3) rock(b, o[0] + x, hRG(x, z) - 0.05, o[2] + z, 0.12 + rnd(i, 23) * 0.45, i + 90, i % 2 ? face : dark, 0.6);
+      if (i % 3) rock(b, o[0] + x, hRG(x, z) - 0.05, o[2] + z, 0.12 + rnd(i, 23) * 0.45, i + 90, i % 4 ? iceB : dark, 0.6);
       else b.add(new THREE.SphereGeometry(0.5 + rnd(i, 24) * 0.8, 10, 6).scale(1.6, 0.28, 1).translate(o[0] + x, hRG(x, z), o[2] + z), snow); }
+    // shot 14: bamboo wands with red flags and a fixed rope along the zig-zag, a small depot
+    { let prev: THREE.Vector3 | null = null;
+      for (let k = 0; k <= 16; k++) { const u = k / 16, v = (u * 3) % 1, x = 18 + 3.2 * (1 - 4 * Math.abs(v - 0.5)) - 1.6 + 0.6, z = -26 - 14 * u, y = hRG(x, z);
+        b.add(cyl(0.012, 0.012, 1.2).translate(o[0] + x, y + 0.6, o[2] + z), col("#c9a060")); b.add(plane(0.22, 0.14).translate(o[0] + x + 0.11, y + 1.1, o[2] + z), lam("wandF", () => ({ color: "#D7263D", side: THREE.DoubleSide })));
+        const p = V(o[0] + x, y + 0.75, o[2] + z); if (prev) { const d = p.distanceTo(prev), g = cyl(0.008, 0.008, d, 4).translate(0, d / 2, 0); const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), p.clone().sub(prev).normalize());
+          b.add(g, col("#C9A66B"), new THREE.Matrix4().compose(prev, q, V(1, 1, 1))); } prev = p; }
+      const [dx, dz] = [21.5, -31]; b.add(box(o[0] + dx, hRG(dx, dz) + 0.2, o[2] + dz, 0.8, 0.4, 0.5), lam("crateK2", () => ({ map: crateK2Tex() })));
+      b.add(new THREE.CapsuleGeometry(0.2, 0.3, 4, 8).translate(o[0] + dx + 0.6, hRG(dx, dz) + 0.32, o[2] + dz + 0.2), col("#2E5AAC")); }
+    // around the bivouac step: the ice axe planted in the snow, a rope coil, ice chunks, seracs behind
+    { const [sx, sy, sz] = STEP;
+      b.add(cyl(0.018, 0.018, 0.7).rotateZ(0.15).translate(o[0] + sx - 0.95, sy + 0.3, o[2] + sz - 0.35), col("#A0703C"));
+      b.add(box(o[0] + sx - 0.9, sy + 0.66, o[2] + sz - 0.35, 0.34, 0.04, 0.05), col("#8A939B"));
+      b.add(new THREE.TorusGeometry(0.18, 0.04, 6, 16).rotateX(Math.PI / 2).translate(o[0] + sx - 0.55, sy + 0.04, o[2] + sz - 0.4), col("#C9A66B"));
+      for (let k = 0; k < 6; k++) b.add(new THREE.DodecahedronGeometry(0.06 + rnd(k, 141) * 0.06).translate(o[0] + sx - 1.2 + rnd(k, 142) * 2.4, sy + 0.04, o[2] + sz - 0.1 + rnd(k, 143) * 0.45), lam("iceSerac", () => ({ map: iceHD("a") })));
+      for (const [dx, dz, ss] of [[-2.6, -3.0, 1.3], [-1.0, -3.8, 1.6], [3.8, -3.6, 1.4], [-3.6, -1.0, 1.1], [-4.6, -4.4, 1.8]] as const) serac(b, o[0] + sx + dx, hRG(sx + dx, sz + dz) - 0.1, o[2] + sz + dz, ss, 900 + Math.round(dx * 10)); }
     // the summit pyramid above, and the ice cliff edge below the shoulder (foreground for the high shots)
-    const pyr = new THREE.ConeGeometry(150, 190, 7, 4); pyr.translate(o[0] + 10, 32 + 95, o[2] - 230);
-    b.add(pyr, lam("k2pyr", () => ({ map: tex(k2FaceHD("pyr"), 4, 2) })));
+    massif(b, o[0] + 10, 28, o[2] - 240, 150, 200, 4.2);
     // the bivouac step: an ice block whose top is the step and whose front is the drop
     const ice = lam("iceBlk", () => ({ map: snowK2HD("ice", "#dce8f4", "#a8c2e2") }));
     b.add(boxGeo(V(o[0] + STEP[0] - 1.5, STEP[1] - 1.6, o[2] + STEP[2] - 0.6), V(o[0] + STEP[0] + 1.5, STEP[1], o[2] + STEP[2] + 0.46), 1.5), ice);
@@ -324,9 +390,10 @@ export class World {
     macro(b, o[0], o[2] - 40, "#5a5048", 160);
     clutter(b, o[0], o[2], 26, 520, 7, "#8a8076", "#d8dde6", 3.5, [[0, 0, 4.6], [6.2, 0.9, 1.4]]);
     // K2: a huge dark pyramid at the head of the glacier, Broad Peak and friends either side
-    const k2 = new THREE.ConeGeometry(330, 760, 6, 6); { const P = k2.attributes.position as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + 0.12 * Math.sin(3 * a + 1); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } k2.computeVertexNormals(); }
-    b.add(k2.translate(o[0] - 40, 380, o[2] - 1100), lam("k2pyrC", () => ({ map: tex(k2FaceHD("camp", "#4a4246", "#8a6a4a", "#f4f7fb"), 5, 3) })));
-    for (const [x, z, r, h, s] of [[-520, -900, 260, 420, 3], [420, -950, 300, 520, 5], [-300, -500, 160, 240, 8], [330, -480, 170, 260, 9], [-700, -300, 200, 300, 12], [700, -320, 220, 330, 14]] as const) mountain(b, o[0] + x, o[2] + z, r, h, s, 4, 1);
+    massif(b, o[0] - 40, 0, o[2] - 1100, 330, 760, 1.3);
+    for (const [x, z, r, h, s] of [[-520, -900, 260, 420, 3], [420, -950, 300, 520, 5], [-300, -500, 160, 240, 8], [330, -480, 170, 260, 9], [-700, -300, 200, 300, 12], [700, -320, 220, 330, 14]] as const) massif(b, o[0] + x, 0, o[2] + z, r, h, s);
+    // the glacier tongue running down to camp: ice hummocks and seracs between the moraine ridges
+    for (let i = 0; i < 40; i++) { const x = -60 + rnd(i, 101) * 120, z = -40 - rnd(i, 102) * 300; serac(b, o[0] + x, 0, o[2] + z, 2 + rnd(i, 103) * 5, 500 + i); }
     // tents: khaki and orange ridge tents in rows, guy lines, crates
     const khaki = lam("tentK", () => ({ map: canvasHD("tentK", "#b8a27a"), side: THREE.DoubleSide })), orange = lam("tentO", () => ({ map: canvasHD("tentO", "#e0782a"), side: THREE.DoubleSide }));
     const T: [number, number, number][] = [[-5.5, 10, 0.1], [5, 9, -0.2], [-6.5, 4.5, 0.3], [9.8, 5.5, -0.1], [-7, -2, 0.0], [9.5, -1.5, 0.2], [-3, -6.5, 0.1], [2.5, -7, -0.15], [7, -7.5, 0.3], [-9, -8, 0], [11, 12, 0.4], [-10.5, 13, -0.3], [0.5, -12, 0.2], [-4, 17, 0.1], [4.5, 18, -0.2]];
@@ -342,7 +409,27 @@ export class World {
     this.flag.position.set(bc(-1.2, -9)[0] + 0.76, 5.4, bc(-1.2, -9)[1]); this.root.add(this.flag);
     // ice-axe racks, barrels, a stove smoke-pipe, prayer-flag style bunting between two tents
     for (const [x, z] of [[1.6, 2.6], [-1.4, 11.5], [5.2, 1.6]] as const) for (let k = 0; k < 3; k++) b.add(cyl(0.015, 0.015, 0.8).rotateZ(0.12 * (k - 1)).translate(bc(x + k * 0.12, z)[0], 0.4, bc(x, z)[1]), col("#A0703C"));
-    for (const [x, z] of [[-3.6, 3.2], [2.2, 10.2]] as const) barrel(b, bc(x, z)[0], bc(x, z)[1], "#6a7a5a");
+    for (const [x, z] of [[-3.6, 3.2], [2.2, 10.2], [7.6, -2.2], [-6, -3.5], [-6.6, -3.1], [-6.3, -3.9]] as const) barrel(b, bc(x, z)[0], bc(x, z)[1], "#6a7a5a");
+    // more tents further out, and the big mess tent
+    const T2: [number, number, number][] = [[-13, 2, 0.2], [14, 0, -0.3], [-14, 8, 0.1], [15, 7, 0.2], [-12, -12, -0.2], [12, -12, 0.3], [-17, -4, 0.4], [17, -5, -0.2], [-8, 21, 0], [8, 23, 0.2], [-15, 17, 0.3], [16, 16, -0.1], [-5, -16, 0.2], [6, -17, -0.3]];
+    T2.forEach(([x, z, ry], i) => ridgeTent(b, bc(x, z)[0], 0, bc(x, z)[1], 2.0, 1.4, 2.6, i % 3 === 1 ? orange : khaki, ry));
+    ridgeTent(b, bc(-1, -10.5)[0], 0, bc(-1, -10.5)[1], 4.2, 2.5, 5.5, khaki, Math.PI / 2);
+    // porters' loads: burlap sacks tied with rope, in piles
+    const sack = lam("sack", () => ({ map: canvasHD("sack", "#a8895a") }));
+    for (const [x, z, n] of [[-3.5, -2.6, 5], [5.3, -1.6, 4], [-2.2, 4.2, 4], [3.0, 12.5, 6], [-8.5, 6.5, 5], [1.0, -4.6, 3]] as const) for (let k = 0; k < n; k++) {
+      const [cx, cz] = bc(x + (k % 3) * 0.55 - 0.5, z + Math.floor(k / 3) * 0.5); b.add(new THREE.CapsuleGeometry(0.2, 0.32, 4, 8).rotateZ(Math.PI / 2).rotateY(rnd(k, 3) * 0.6).translate(cx, 0.2 + (k > 2 ? 0.3 : 0), cz), sack); }
+    for (const [x, z, n] of [[0.6, -2.8, 2], [6.9, -3.2, 3], [-5.2, -5.4, 2], [10.5, 3.6, 2], [-11, 0, 3]] as const) for (let k = 0; k < n; k++) {
+      const [cx, cz] = bc(x, z); b.add(box(cx, 0.21 + k * 0.42, cz, 0.84, 0.42, 0.52), k % 2 ? plain : crate); }
+    // rope coils, a cooking fire ring with a pot, big moraine boulders
+    for (const [x, z] of [[1.5, -2.2], [-4.8, 0.8], [8.8, 1.2]] as const) b.add(new THREE.TorusGeometry(0.22, 0.05, 6, 18).rotateX(Math.PI / 2).translate(bc(x, z)[0], 0.05, bc(x, z)[1]), col("#C9A66B"));
+    { const [cx, cz] = bc(-4.2, -7.8); for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.28; b.add(new THREE.DodecahedronGeometry(0.13).translate(cx + Math.cos(a) * 0.4, 0.08, cz + Math.sin(a) * 0.4), col("#6e6a66")); }
+      b.add(cyl(0.2, 0.17, 0.26, 14).translate(cx, 0.3, cz), col("#3a3c40")); b.add(new THREE.TorusGeometry(0.2, 0.02, 4, 16).rotateX(Math.PI / 2).translate(cx, 0.44, cz), col("#2a2c30")); }
+    const boulder = lam("greyRock", () => ({ map: greyRockHD() }));
+    for (let i = 0; i < 60; i++) { const x = -45 + rnd(i, 111) * 90, z = -40 + rnd(i, 112) * 70; if (Math.abs(x) < 12 && z > -14 && z < 20) continue; rock(b, bc(x, z)[0], 0, bc(x, z)[1], 0.4 + rnd(i, 113) * 1.4, 700 + i, boulder, 0.7); }
+    for (let i = 0; i < 25; i++) { const x = -11 + rnd(i, 121) * 22, z = -12 + rnd(i, 122) * 30; if (Math.hypot(x, z) < 5 || Math.hypot(x - 6.2, z - 0.9) < 1.8 || (Math.abs(x) < 3 && z > 2)) continue; rock(b, bc(x, z)[0], 0, bc(x, z)[1], 0.15 + rnd(i, 123) * 0.35, 800 + i, boulder, 0.7); }
+    // bunting lines between bamboo poles
+    for (const [x, z, ry] of [[-6, -4.5, 0.2], [6.5, -5, -0.3], [0, 14, 0]] as const) { for (const sx of [-1, 1]) b.add(cyl(0.03, 0.03, 2.6).translate(bc(x + sx * 2.4 * Math.cos(ry), z)[0], 1.3, bc(x, z - sx * 2.4 * Math.sin(ry))[1]), col("#c9a060"));
+      b.add(plane(4.8, 0.4).rotateY(ry).translate(bc(x, z)[0], 2.3, bc(x, z)[1]), texM("bunting", buntingTex, THREE.DoubleSide)); }
     b.add(plane(9, 0.6).translate(bc(0, 4.8)[0] - 1, 2.0, bc(0, 4.8)[1] - 13), texM("bunting", buntingTex, THREE.DoubleSide));
   }
   // ---------------- the sunny beach (BE) for the split screen ----------------
@@ -396,6 +483,27 @@ export class World {
     b.add(plane(2.2, 0.5).translate(o[0] + 6.7, 2.36, o[2] - 2.39), texM("kiosk", kioskTex));
     for (let k = 0; k < 4; k++) b.add(plane(0.34, 0.45).translate(o[0] + 5.85 + k * 0.56, 1.75, o[2] - 3.38), texM("news", newsTex));
     for (let k = 0; k < 3; k++) b.add(box(o[0] + 6.1 + k * 0.6, 1.05 + k * 0.012, o[2] - 2.45, 0.4, 0.08, 0.3), col("#efe8d6")); // paper stacks on the counter
+    // market stalls with striped awnings, crates of fruit, veg and flowers
+    const VEG = ["#c0392b", "#e08a2a", "#6FA34A", "#d9c04a", "#8a3a6a", "#e86a8a"];
+    for (const [x, z, k] of [[-1.9, -5.4, 0], [2.2, -5.2, 2], [-5.2, -5.6, 1], [-8.4, -4.8, 0], [-5.6, 2.4, 2], [10.4, -4.6, 1]] as const) {
+      table(b, o[0] + x, o[2] + z, 2.2, 0.9, 0.85, col("#9a7a52"), col("#6a4a30"));
+      for (const sx of [-1, 1]) b.add(box(o[0] + x + sx * 1.05, 1.2, o[2] + z - 0.4, 0.06, 2.4, 0.06), col("#5a3a22"));
+      b.add(boxGeo(V(o[0] + x - 1.25, 2.3, o[2] + z - 0.75), V(o[0] + x + 1.25, 2.42, o[2] + z + 0.75), 0, true), lam(`awP${k}`, () => ({ map: stripeTex("p" + k, ["#3a6a9a", "#A23B32", "#3a7a4a"][k], "#f2ead8") })));
+      for (let c = 0; c < 4; c++) { const cx = o[0] + x - 0.75 + c * 0.5; b.add(box(cx, 0.95, o[2] + z, 0.42, 0.18, 0.5), col("#b48a52"));
+        for (let v = 0; v < 6; v++) b.add(new THREE.IcosahedronGeometry(0.07, 1).translate(cx - 0.12 + (v % 3) * 0.12, 1.08, o[2] + z - 0.1 + Math.floor(v / 3) * 0.2), col(VEG[(c + k + v) % 6])); }
+      for (let c = 0; c < 3; c++) b.add(box(o[0] + x - 0.8 + c * 0.7, 0.2, o[2] + z + 0.75, 0.5, 0.4, 0.4), lam("crate", () => ({ map: crateHD() }))); }
+    // cafe tables with umbrellas, chairs, a Vespa, a bicycle, flower pots, a hand cart
+    for (const [x, z, c] of [[4.2, 2.6, "#A23B32"], [9.2, 0.4, "#2E5AAC"], [-9.6, 0.8, "#3a7a4a"]] as const) {
+      table(b, o[0] + x, o[2] + z, 0.7, 0.7, 0.74, col("#e9e2d4"), col("#2a2a2e")); chair(b, o[0] + x + 0.5, o[2] + z + 0.3, col("#3a3a40")); chair(b, o[0] + x - 0.5, o[2] + z - 0.2, col("#3a3a40"), 0.9, Math.PI);
+      b.add(cyl(0.02, 0.02, 2.2).translate(o[0] + x, 1.1, o[2] + z), col("#6a6a6a"));
+      b.add(new THREE.ConeGeometry(1.1, 0.45, 10, 1, true).translate(o[0] + x, 2.3, o[2] + z), lam(`umbP${c}`, () => ({ map: stripeTex("u" + c, c, "#ffffff"), side: THREE.DoubleSide }))); }
+    { const [vx, vz] = [o[0] + 4.0, o[2] - 0.6], vc = col("#8fc1b5");
+      b.add(new THREE.CapsuleGeometry(0.22, 0.7, 4, 10).rotateZ(Math.PI / 2).scale(1, 1, 0.8).translate(vx, 0.48, vz), vc);
+      for (const dx of [-0.5, 0.5]) b.add(cyl(0.2, 0.2, 0.09, 16).rotateX(Math.PI / 2).translate(vx + dx, 0.2, vz), col("#222")); b.add(box(vx + 0.45, 0.95, vz, 0.08, 0.6, 0.08), col("#3a3a3a")); b.add(box(vx + 0.45, 1.24, vz, 0.06, 0.04, 0.6), col("#3a3a3a"));
+      b.add(new THREE.CapsuleGeometry(0.12, 0.4, 4, 8).rotateZ(Math.PI / 2).translate(vx - 0.1, 0.78, vz), col("#5a3a22")); }
+    for (const [x, z] of [[-1.05, 2.6], [1.5, 2.4], [-3.6, 4.6], [3.4, 4.9], [-11, -6], [11.5, -2], [-1.5, -11.5], [2.5, -11.5]] as const) { b.add(cyl(0.3, 0.22, 0.45, 12).translate(o[0] + x, 0.22, o[2] + z), col("#b4583a")); bush(b, o[0] + x, o[2] + z, 0.38, "#4a8a3a"); b.add(new THREE.IcosahedronGeometry(0.06, 0).translate(o[0] + x + 0.1, 0.75, o[2] + z + 0.2), col("#e86a8a")); }
+    { const [cx, cz] = [o[0] - 10.5, o[2] - 1.4]; b.add(box(cx, 0.7, cz, 1.4, 0.5, 0.8), col("#8a5a32")); for (const dz of [-0.45, 0.45]) b.add(cyl(0.35, 0.35, 0.06, 14).rotateX(Math.PI / 2).translate(cx, 0.35, cz + dz), col("#5a3a22"));
+      for (let v = 0; v < 8; v++) b.add(new THREE.IcosahedronGeometry(0.1, 1).translate(cx - 0.5 + (v % 4) * 0.3, 1.0, cz - 0.2 + Math.floor(v / 4) * 0.35), col(VEG[v % 6])); }
   }
   // ---------------- the printing press room (PR) ----------------
   private buildPress(b: Batch) {
@@ -520,7 +628,7 @@ export class World {
     this.sky.position.copy(cam.position);
     untone(L.fog, this.fog.color);
     const FOG: Partial<Record<string, [number, number]>> = { ridge: [200, 2600], slope: [200, 2600], summit: [200, 2600], camp: [150, 2400], beach: [60, 700], piazza: [40, 400] };
-    const [fn, ff] = inside ? [200, 2000] : FOG[s.set] ?? [100, 1000];
+    const [fn, ff] = inside ? [200, 2000] : [30, (FOG[s.set] ?? [100, 1000])[1]];
     this.fog.near = fn; this.fog.far = ff;
     scene.fog = this.fog; scene.background = null;
     const isNight = s.light === "night" || s.light === "flash", skyOn = !inside, dayish = skyOn && !isNight;
@@ -544,6 +652,15 @@ export class World {
     this.sunDisc.visible = dayish && s.light !== "overcast"; place(this.sunDisc, yaw + 0.38, THREE.MathUtils.degToRad(warm ? 3 : s.light === "snow" ? 14 : 19), 1000); this.sunDisc.scale.setScalar(warm ? 170 : 110);
     this.moon.visible = this.stars.visible = skyOn && isNight; place(this.moon, yaw - 0.22, THREE.MathUtils.degToRad(14), 1000); this.moon.scale.setScalar(55);
     this.stars.position.copy(cam.position); this.stars.rotation.set(0, 0, id === 25 ? (t - t0) * 0.35 : 0);
+    // ---- mist: soft bands between the subject and the background (user: "add some mist to make the foreground pop") ----
+    { const mc = new THREE.Color(); untone(L.fog, mc); mc.lerp(new THREE.Color(1, 1, 1), isNight ? 0.05 : 0.35);
+      const dmin = Math.max(12, dist * 1.6), on = !inside && s.set !== "piazza";
+      this.mist.forEach((m, i) => { m.visible = on; if (!on) return;
+        const near = i < 6, k = near ? i : i - 6, az = yaw + (k / 5 - 0.5) * 1.5 + (rnd(i, 71) - 0.5) * 0.2;
+        const d = near ? dmin * (1.1 + k * 0.45) : 260 + k * 90, y = near ? focus.y - 0.8 + (k % 3) * 0.9 : Math.max(focus.y, cam.position.y) - 25 + (k % 3) * 22;
+        m.position.set(cam.position.x + Math.cos(az) * d, y, cam.position.z + Math.sin(az) * d); m.lookAt(cam.position.x, y, cam.position.z);
+        m.scale.set(d * 1.1, d * 0.22, 1);
+        const mm = m.material as THREE.MeshBasicMaterial; mm.color.copy(mc); mm.opacity = isNight ? 0.45 : near ? 0.85 : 1.0; }); }
     // ---- set dressing that moves ----
     this.thermo.visible = id === 5; this.liquid.scale.y = lerp(0.84, 0.18, thermo(t));
     const bp = this.bottlePose(id, t); this.bottles.visible = !!bp;

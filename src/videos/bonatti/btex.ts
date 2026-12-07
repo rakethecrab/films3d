@@ -202,3 +202,29 @@ export const walnutHD = (key: string, base = "#5B3A29") => ctex("walnut" + key, 
     for (let k = 0; k < 40; k++) { g.strokeStyle = "rgba(30,16,8,0.25)"; g.lineWidth = 2; g.beginPath(); const y = U(r, 20, 1000); g.moveTo(x + 14, y); g.quadraticCurveTo(x + 128, y + U(r, -20, 20), x + 242, y + U(r, -10, 10)); g.stroke(); }
     g.strokeStyle = "rgba(20,10,4,0.7)"; g.lineWidth = 8; g.strokeRect(x + 12, 12, 232, 1000); }
 });
+
+/** glacier ice-and-snow face: white snowfields, blue ice falls, curving crevasse lines, a few dark rock ribs (1024 x 1024) */
+export const glacierHD = (key: string, base = "#eef3f9", ice = "#b8cfea", crev = "#5f7fae") => ctex("glacier" + key, 1024, 1024, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
+  const wrapE = (x: number, y: number, rx: number, ry: number, a: number) => { for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, 7); g.fill(); } };
+  for (let i = 0; i < 70; i++) { g.fillStyle = jit(r, ice, 0.06, 4, 0.1); g.globalAlpha = 0.75; wrapE(U(r, 0, 1024), U(r, 0, 1024), U(r, 40, 170), U(r, 50, 220), U(r, -0.3, 0.3)); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 26; i++) { g.fillStyle = "#4a4650"; wrapE(U(r, 0, 1024), U(r, 0, 1024), U(r, 4, 12), U(r, 30, 90), U(r, -0.2, 0.2)); } // rock ribs poking through
+  g.lineCap = "round";
+  for (let i = 0; i < 110; i++) { const x = U(r, 0, 1024), y = U(r, 0, 1024), w = U(r, 40, 160), sag = U(r, 6, 22);
+    for (const dx of [-1024, 0, 1024]) for (const dy of [-1024, 0, 1024]) {
+      g.strokeStyle = crev; g.lineWidth = U(r, 3, 7); g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx + w / 2, y + dy + sag, x + dx + w, y + dy); g.stroke();
+      g.strokeStyle = "#ffffff"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + dx + 4, y + dy - 5); g.quadraticCurveTo(x + dx + w / 2, y + dy + sag - 5, x + dx + w - 4, y + dy - 5); g.stroke(); } }
+  for (let i = 0; i < 400; i++) { g.fillStyle = "#ffffff"; g.globalAlpha = U(r, 0.5, 1); const s = U(r, 2, 5); g.fillRect(U(r, 0, 1024), U(r, 0, 1024), s, s); }
+  g.globalAlpha = 1;
+});
+
+/** clear blue serac ice: layered bands, cracks and frosty highlights (512 x 512) */
+export const iceHD = (key = "a", base = "#cfe4f6", band = "#9fc2e6") => ctex("iceS" + key, 512, 512, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 14; i++) { g.fillStyle = jit(r, band, 0.06, 4, 0.1); g.globalAlpha = 0.7; g.fillRect(0, U(r, 0, 512), 512, U(r, 6, 26)); }
+  g.globalAlpha = 1; g.strokeStyle = "#6f93c2"; g.lineWidth = 3;
+  for (let i = 0; i < 16; i++) { let x = U(r, 0, 512), y = U(r, 0, 512); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += U(r, -20, 20); y += U(r, 15, 40); g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 160; i++) { g.fillStyle = "#ffffff"; g.globalAlpha = U(r, 0.4, 0.9); g.fillRect(U(r, 0, 512), U(r, 0, 512), U(r, 2, 6), 2); }
+  g.globalAlpha = 1;
+});

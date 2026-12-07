@@ -188,7 +188,7 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0 + 1.15, dur: 0.6, pos: rg(2.1, 2.5, 1.35), look: rg(0.2, -1.6, 1.0), fov: 42 },
     ], t);
     case 6: return P(id, t, add3(STEP, [0.6, 0.85, 3.0]), add3(STEP, [-0.2, 0.6, 0]), 42, 0.12); // dawn: a snowman with one eye opening
-    case 7: return P(id, t, pz(0.6, 1.5, 6.2), pz(0.3, 1.4, -1.0), 50, 0.12); // the crowd turns and points
+    case 7: return P(id, t, pz(0.6, 2.3, 6.4), pz(0.3, 1.2, -1.0), 50, 0.12); // the crowd turns and points
     case 8: return P(id, t, pz(5.0, 1.55, 2.6), pz(6.1, 1.35, -1.4), 44, 0.08); // the kiosk: the paper slams the lens
     case 9: return P(id, t, rg(0.95, 2.75, 1.0), rg(0.6, 0.7, 0.3), 42, 0.15); // the bottles in the snow, a red "?"
     case 10: return keyed([ // drone fly-through over the tents, tilt up to K2
@@ -201,7 +201,7 @@ export const camAt = (id: number, f: number): Cam => {
       { t: t0 + 1.75, dur: 0.6, pos: bc(2.35, 1.42, 2.2), look: bc(2.35, 1.3, -1.0), fov: 44 },
     ], t);
     case 12: return P(id, t, bc(6.7, 1.15, 3.3), bc(6.2, 1.05, 0.9), 44, 0.1); // bottles buckled, he heaves
-    case 13: return P(id, t, rg(2.6, 3.6, 1.6), rg(0, -14, -5.5), 54, 0.06); // behind the two, up the slope to the pair far above, the dotted route drawing itself
+    case 13: return P(id, t, rg(0.3, 3.8, 1.6), rg(0.1, -14, -5.5), 54, 0.06); // behind the two, up the slope to the pair far above, the dotted route drawing itself
     case 14: return P(id, t, rg(38, -28, 4), rg(17, -37, 2.5), 52, 0.05); // time-lapse from the side
     case 15: return P(id, t, rg(0.5, -1.9, 1.3), rg(0.2, 2.2, 0.9), 48, 0.1); // on the empty shoulder: they come up over the edge to nothing
     case 16: return keyed([ // crane up over the rock band to the hidden tent; hold on the masks
@@ -230,8 +230,8 @@ export const camAt = (id: number, f: number): Cam => {
     case 34: return P(id, t, st(0.05, 2.05, -0.45), st(0.05, 0.78, -0.75), 40, 0.12); // top-down: the report and the stamp
     case 35: return P(id, t, st(0.5, 1.45, 1.4), st(-0.3, 1.3, -1.0), 44, 0.1); // the old man nods at K2
     case 36: return keyed([ // macro on the bare valve, then medium on him shrugging
-      { t: t0, pos: add3(STEP, [0.62, 0.55, 0.55]), look: add3(STEP, [0.72, 0.42, 0.18]), fov: 38 },
-      { t: t0 + 0.75, dur: 0.6, pos: add3(STEP, [0.5, 1.0, 2.1]), look: add3(STEP, [0.2, 0.75, 0]), fov: 44, nocap: true },
+      { t: t0, pos: add3(STEP, [1.1, 0.62, 0.48]), look: add3(STEP, [0.78, 0.52, 0.12]), fov: 38 },
+      { t: t0 + 0.75, pos: add3(STEP, [0.5, 1.0, 2.1]), look: add3(STEP, [0.2, 0.75, 0]), fov: 44 }, // a cut inside the shot: macro -> medium
     ], t);
     case 37: return P(id, t, add3(TENT, [0.0, 1.0, 3.2]), add3(TENT, [0, 0.85, 0.2]), 40, 0.42); // push in through the flap to the masks
     case SPLIT_ID: return P(id, t, be(-0.6, 1.2, 3.0), be(0.35, 0.95, 0), 44, 0.1); // left half: the beach
@@ -242,4 +242,12 @@ export const camAt = (id: number, f: number): Cam => {
 /** no shakes in the house style */
 export const kickAt = (_t: number) => 0;
 type Dof = { cInf: number; focus?: V3 };
-export const dofAt = (_f: number): Dof => ({ cInf: 0 });
+/** background blur per shot (user, Dec 2026: "blur the background in most of the shots"): blur-disc radius at infinity
+ *  in px at 1080x1920; focus defaults to the camera's look target */
+const DOF: Record<number, number> = { 1: 12, 2: 10, 3: 6, 4: 10, 5: 12, 6: 10, 7: 7, 8: 10, 9: 12, 10: 3, 11: 9, 12: 11, 13: 8, 14: 4, 15: 10, 16: 6, 17: 3, 18: 3,
+  19: 9, 20: 8, 21: 12, 22: 9, 23: 11, 24: 10, 25: 7, 26: 10, 27: 9, 28: 9, 29: 8, 30: 7, 31: 9, 32: 11, 33: 9, 34: 6, 35: 10, 36: 11, 37: 7 };
+export const dofAt = (id: number, f: number): Dof => {
+  const t = f / FPS, x = id === SPLIT_ID ? 4 : id;
+  const focus: V3 | undefined = id === 13 ? rg(0.2, 1.4, 1.2) : id === 19 ? rg(0.55, -0.6, 1.1) : id === 9 ? rg(0.65, 1.25, 0.15) : undefined;
+  void t; return { cInf: x === 4 ? 10 : DOF[x] ?? 8, focus };
+};

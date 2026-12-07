@@ -423,7 +423,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // ---------------- the climb ----------------
     case 13: {
       add({ i: 1, o: BON, at: rg(0.6, 1.0), mode: "march", phase: step(1.2), expr: "determined", tilt: -8, prop: ["axe", 0.9] });
-      add({ i: 2, o: MAHDI, at: rg(-0.4, 1.7), mode: "march", phase: step(1.2) + 0.4, expr: "determined", tilt: -8 });
+      add({ i: 2, o: MAHDI, at: rg(-0.1, 1.9), mode: "march", phase: step(1.2) + 0.4, expr: "determined", tilt: -8 });
       add({ i: 5, o: LAC, at: rg(0.1, -24), mode: "march", phase: step(1.3), tilt: -10, scale: 1 });
       add({ i: 6, o: COMP, at: rg(1.0, -25.3), mode: "march", phase: step(1.3) + 0.5, tilt: -10, scale: 1 });
       const n = Math.floor(clamp01((t - t0 - 0.25) / 1.2) * 18);
