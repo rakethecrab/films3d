@@ -248,7 +248,7 @@ export class World {
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
   private clouds: THREE.Mesh[] = []; private streaks: THREE.Mesh[] = []; private sunDisc!: THREE.Mesh; private moon!: THREE.Mesh; private stars!: THREE.Points;
-  private mist: THREE.Mesh[] = [];
+  private mist: THREE.Mesh[] = []; private skyClouds: THREE.Mesh[] = [];
   private ropes: THREE.Mesh[] = []; private brushes: THREE.Group[] = []; private shirt!: THREE.Mesh; private note = new NotePage();
   private doc!: THREE.Mesh; private docMats: THREE.Material[] = []; private faceRocks = new THREE.Group();
 
@@ -272,6 +272,10 @@ export class World {
     for (let i = 0; i < 12; i++) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudHD(i % 4, LOOK.day.cloud), color: new THREE.Color(1.1, 1.1, 1.1), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
       m.layers.set(NOINK); this.clouds.push(m); R.add(m);
+    }
+    for (let i = 0; i < 9; i++) { // view-placed clouds for the mountain shots (1-12): always in the part of the sky the camera sees
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: cloudHD(i % 4 + 4, LOOK.day.cloud), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      m.layers.set(NOINK); m.renderOrder = -0.5; this.skyClouds.push(m); R.add(m);
     }
     for (let i = 0; i < 18; i++) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakHD(i % 6), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide }));
@@ -621,12 +625,24 @@ export class World {
       (m.material as THREE.MeshBasicMaterial).color.setScalar(s.light === "grey" || s.light === "harbour" ? 0.85 : 1.05);
       if (warm) (m.material as THREE.MeshBasicMaterial).color.setRGB(1.05, 0.86, 0.8);
     });
+    { const mtn = dayish && (s.set === "face" || s.set === "summit" || s.set === "italians"), pitch = Math.asin(THREE.MathUtils.clamp(fwd.y, -1, 1));
+      const vf = THREE.MathUtils.degToRad(cam.fov), grey = s.light === "grey";
+      this.skyClouds.forEach((m, i) => {
+        m.visible = mtn; if (!mtn) return;
+        (m.material as THREE.MeshBasicMaterial).map = cloudHD(i % 4 + 4, K.cloud);
+        (m.material as THREE.MeshBasicMaterial).color.setScalar(grey ? 0.9 : 1.04);
+        // spread across the frame's width and over the upper 3/4 of its height; drift slowly sideways
+        const u = (rnd(i, 71) - 0.5) * 1.5 + ((t * 0.006 + i * 0.37) % 1 - 0.5) * 0.25, az = yaw + u * vf * 0.75;
+        const el = THREE.MathUtils.clamp(pitch + (rnd(i, 72) * 0.95 - 0.15) * vf * 0.9, THREE.MathUtils.degToRad(3), THREE.MathUtils.degToRad(75));
+        const w = (0.28 + rnd(i, 73) * 0.32) * 2000 * vf;
+        place(m, az, el, 2000); m.scale.set(w, w * 0.5, 1);
+      }); }
     this.sunDisc.visible = dayish && s.light !== "grey" && s.light !== "harbour" && s.light !== "dusk"; place(this.sunDisc, yaw + 0.38, THREE.MathUtils.degToRad(warm ? 4 : 22), 2300); this.sunDisc.scale.setScalar(warm ? 380 : 250);
     this.moon.visible = this.stars.visible = skyOn && isNight; place(this.moon, yaw - 0.22, THREE.MathUtils.degToRad(14), 2300); this.moon.scale.setScalar(120);
     this.stars.position.copy(cam.position);
     // ---- mist bands between the subject and the background ----
     { const mc = new THREE.Color(); untone(L.fog, mc); mc.lerp(new THREE.Color(1, 1, 1), 0.35);
-      const dmin = Math.max(12, dist * 1.6), on = !inside && s.set !== "zermatt" && s.set !== "harbour" && id !== 10;
+      const dmin = Math.max(12, dist * 1.6), on = !inside && s.set !== "zermatt" && s.set !== "harbour" && id !== 10 && id !== 4;
       this.mist.forEach((m, i) => { m.visible = on; if (!on) return;
         const near = i < 6, k = near ? i : i - 6, az = yaw + (k / 5 - 0.5) * 1.5 + (rnd(i, 71) - 0.5) * 0.2;
         const d = near ? dmin * (1.1 + k * 0.45) : 260 + k * 90, y = near ? focus.y - 0.8 + (k % 3) * 0.9 : Math.max(focus.y, cam.position.y) - 25 + (k % 3) * 22;

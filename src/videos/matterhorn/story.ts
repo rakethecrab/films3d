@@ -180,7 +180,7 @@ export const camAt = (id: number, f: number): Cam => {
     ], t);
     case 2: return P(id, t, mf(-0.05, 0.25, 1.15), mf(-0.75, -1.4, 1.1), 40, 0.22); // MCU, the old guide braced, the thin rope running down
     case 3: return P(id, t, mf(5.2, 3.3, 0.85), mf(3.9, 1.0, 0.75), 42, 0.1); // the slip
-    case 4: return P(id, t, mf(3.3, 0.2, 1.75), mf(5.5, 4.4, 0.5), 50, 0.06); // from above and behind: the two slide away toward the lip and the cloud sea
+    case 4: return P(id, t, mf(3.3, 0.2, 1.75), mf(5.5, 4.4, 3.4), 72, 0.06); // from above and behind: the two slide away toward the lip and the cloud sea
     case 5: return P(id, t, mf(3.4, 2.6, 1.3), mf(1.6, -0.2, 0.7), 44, 0.06); // the clergyman and the lord yanked off
     case 6: return P(id, t, mf(0.6, 1.4, 0.3), mf(-0.9, -1.6, 1.15), 42, 0.25); // from below along the straining rope
     case 7: { const p = snapPt(); return P(id, t, add3(p, [0.26, 0.16, 0.12]), p, 30, 0.05); } // macro: the rope snaps
@@ -190,12 +190,12 @@ export const camAt = (id: number, f: number): Cam => {
     ], t);
     case 9: return P(id, t, su3(0.3, 3.2, 0.9), su3(0, 0.2, 1.0), 50, 0.08); // low hero shot from below the summit
     case 10: { const u = glide((t - t0) / (sb(10) - t0)), a = 0.5 + 0.55 * u, d = lerp(9, 620, u ** 1.6); // drone pull-back and orbit
-      return { pos: at(SU, Math.cos(a) * d, lerp(2.5, 140, u), Math.sin(a) * d), look: at(SU, 0, lerp(0.8, -260, u ** 1.3), 0), fov: 46, roll: 0 }; }
+      return { pos: at(SU, Math.cos(a) * d, lerp(2.5, 140, u), Math.sin(a) * d), look: at(SU, 0, lerp(0.8, -20, u ** 1.3), 0), fov: 50, roll: 0 }; }
     case 11: return P(id, t, su3(0.6, -4.4, 1.3), su3(0.1, 0.2, 0.7), 46, 0.06); // top half: the seven grinning and pointing down
     case SPLIT_ID: return P(id, t, it(2.6, 1.2, 4.4), it(0, 2.0, 0), 44, 0.1); // bottom half: the Italians freeze, looking up
     case 12: return keyed([ // over the throwers' shoulders, then a long lens on the Italians turning back
       { t: t0, pos: su3(-0.6, -3.2, 1.5), look: su3(0.4, 4.5, -0.6), fov: 46 },
-      { t: t0 + 1.25, pos: it(5, 9, 22), look: it(0, 1.0, 0), fov: 18 },
+      { t: t0 + 1.25, pos: it(5, 3.2, 22), look: it(0, 2.4, 0), fov: 18 },
     ], t);
     case 13: return keyed([ // the three walk in; medium on the handover
       { t: t0, pos: zm(1.6, 1.5, 9.5), look: zm(0, 1.6, -4), fov: 46 },

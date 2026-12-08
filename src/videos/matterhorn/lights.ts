@@ -44,9 +44,9 @@ const dayLook: WorldLook = {
 const sk = (c: string[], e = [0, 4, 12, 25, 60]) => ({ c, e });
 const flatSky = (c: string) => sk([c, c, c, c, c]);
 export const LOOK: Record<LightName, WorldLook> = {
-  day: { ...dayLook, sky: sk(["#d6e8f6", "#a8cdf0", "#6aa2e6", "#4a86dc", "#3A86E8"]) },
-  afternoon: { ...dayLook, sky: sk(["#dce6f2", "#b4cdec", "#7aa6e2", "#4a82d8", "#2F6FD6"]), cloud: { lit: "#fff6e8", mid: "#e3e8ef", shade: "#c0cbe2" } },
-  grey: { ...dayLook, sky: sk(["#c4cad4", "#b2bac6", "#9ea8b8", "#8a96aa", "#7a869c"]), sat: 0.7, cloud: { lit: "#d8dce2", mid: "#b8bec6", shade: "#9aa0aa" } },
+  day: { ...dayLook, sky: sk(["#eef4fa", "#bcd8f4", "#7cb0ea", "#4a86dc", "#2558bf"], [0, 6, 20, 42, 80]) }, // haze at the horizon -> deep blue overhead
+  afternoon: { ...dayLook, sky: sk(["#f6e4d2", "#cddcf0", "#8ab2e8", "#4a80d6", "#2350b4"], [0, 6, 20, 42, 80]), cloud: { lit: "#fff6e8", mid: "#e3e8ef", shade: "#c0cbe2" } },
+  grey: { ...dayLook, sky: sk(["#d2d6dc", "#b8bfca", "#9ea8b8", "#86919f", "#6a7486"], [0, 6, 20, 42, 80]), sat: 0.7, cloud: { lit: "#d8dce2", mid: "#b8bec6", shade: "#9aa0aa" } },
   evening: { ...dayLook, sky: sk(["#ffc890", "#F29D4B", "#d88a7a", "#8a6a9a", "#4a3e6e"], [0, 3, 9, 22, 55]), cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" } },
   dusk: { ...dayLook, sky: sk(["#e89a7a", "#b07a92", "#6e5e8e", "#3e3a68", "#1f2048"], [0, 3, 9, 22, 55]), cloud: { lit: "#f6c4a8", mid: "#b49ab8", shade: "#6e7098" } },
   night: { ...dayLook, sky: sk(["#34447a", "#26356a", "#1c2a58", "#152048", "#0f1838"]), sat: 0.9 },
