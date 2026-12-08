@@ -1,0 +1,92 @@
+{
+ "positive_global_styles": [
+  "cinematic orchestral documentary score",
+  "alpine",
+  "19th century mountaineering drama",
+  "instrumental"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "singing",
+  "lyrics",
+  "edm",
+  "rock drums",
+  "modern pop"
+ ],
+ "sections": [
+  {
+   "section_name": "the descent",
+   "positive_local_styles": [
+    "starts with an icy glassy synth riser",
+    "then a fast tense string ostinato",
+    "low heartbeat pulse",
+    "rising tension",
+    "minor key",
+    "ends abruptly"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 20000,
+   "lines": []
+  },
+  {
+   "section_name": "after the snap",
+   "positive_local_styles": [
+    "near silence",
+    "a single soft low piano note",
+    "cold wind",
+    "empty"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3600,
+   "lines": []
+  },
+  {
+   "section_name": "heroes earlier",
+   "positive_local_styles": [
+    "bright triumphant brass and strings fanfare",
+    "heroic",
+    "major key",
+    "celebratory"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 10800,
+   "lines": []
+  },
+  {
+   "section_name": "zermatt suspicion",
+   "positive_local_styles": [
+    "low slow solo cello",
+    "sorrowful",
+    "suspicious",
+    "sparse pizzicato",
+    "minor key"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 14300,
+   "lines": []
+  },
+  {
+   "section_name": "alone for years",
+   "positive_local_styles": [
+    "lonely solo accordion alpine melody",
+    "sad",
+    "slow",
+    "sparse",
+    "fading out at the end"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 7100,
+   "lines": []
+  }
+ ]
+}

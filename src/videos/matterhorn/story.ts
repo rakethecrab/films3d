@@ -42,6 +42,8 @@ const LIGHT: LightName[] = ["afternoon", "afternoon", "afternoon", "afternoon", 
 export const SHOTS: ShotDef[] = CUTS.map((wi, k) => ({
   id: k + 1, a: k === 0 ? Math.round(WHEEL_PUSH * FPS) : WF(wi, 3), b: k + 1 < CUTS.length ? WF(CUTS[k + 1], 3) : TOTAL, light: LIGHT[k], set: SETS[k],
 }));
+/** render clips (scripts/shots.py): the Ice Wheel opener is its own clip 0 before shot 1 */
+export const CLIPS = [{ id: 0, a: 0, b: SHOTS[0].a, light: SHOTS[0].light, set: SHOTS[0].set }, ...SHOTS];
 /** the split screen's bottom half (the Italians) renders as its own shot id, never on the timeline */
 export const SPLIT_ID = SHOTS.length + 1;
 export const ALL: ShotDef[] = [...SHOTS, { ...SHOTS[10], id: SPLIT_ID, set: "italians" }];

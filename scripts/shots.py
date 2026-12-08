@@ -26,7 +26,7 @@ def shots_of(story, out):
     """Evaluate the composition's story.ts with esbuild and return SHOTS [{id,a,b,...}]."""
     js = os.path.join(out, "_story.cjs")
     sh(["npx", "esbuild", story, "--bundle", "--platform=node", "--format=cjs", "--log-level=error", f"--outfile={js}"])
-    res = subprocess.run(["node", "-e", f"process.stdout.write(JSON.stringify(require('{os.path.abspath(js)}').SHOTS))"],
+    res = subprocess.run(["node", "-e", f"process.stdout.write(JSON.stringify((m => m.CLIPS || m.SHOTS)(require('{os.path.abspath(js)}'))))"],
                          check=True, capture_output=True, text=True)
     return json.loads(res.stdout)
 
