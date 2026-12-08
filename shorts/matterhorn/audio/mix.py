@@ -86,7 +86,7 @@ bed("village", W(175) - 0.1, W(181), -22)
 fx("whispers", W(175), -20, fade_out=0.5, max_len=2.0)
 fx("harbour", W(181) - 0.1, -15, fade_in=0.2, fade_out=0.4, max_len=W(186) - W(181) + 0.3)
 # 22-23 the museum: music out, room hum, the crack on "snapped"
-bed("hum", W(186) - 0.1, END_BLACK / 30, -22)
+bed("hum", W(186) - 0.1, END_BLACK / 30, -18)
 fx("snap", W(200) - 0.02, -5)
 # end card
 fx("tap", (END_BLACK + 17) / 30, -14)
