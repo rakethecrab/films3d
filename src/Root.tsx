@@ -8,6 +8,7 @@ import { HouseTest, HOUSE_FRAMES } from "./videos/house/House";
 import { WojtekShort, WOJTEK_FRAMES } from "./videos/wojtek/Wojtek";
 import { VirginiaShort, VIRGINIA_FRAMES } from "./videos/virginia/Virginia";
 import { BonattiShort, BONATTI_FRAMES } from "./videos/bonatti/Bonatti";
+import { MatterhornShort, MATTERHORN_FRAMES } from "./videos/matterhorn/Matterhorn";
 
 export const Root: React.FC = () => (
   <>
@@ -15,6 +16,7 @@ export const Root: React.FC = () => (
       <Composition id="WojtekShort" component={WojtekShort} durationInFrames={WOJTEK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="VirginiaShort" component={VirginiaShort} durationInFrames={VIRGINIA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BonattiShort" component={BonattiShort} durationInFrames={BONATTI_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="MatterhornShort" component={MatterhornShort} durationInFrames={MATTERHORN_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="HouseTest" component={HouseTest} durationInFrames={HOUSE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PiscesShort" component={PiscesShort} durationInFrames={PISCES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="NoonsShort" component={NoonsShort} durationInFrames={NOONS_FRAMES} fps={30} width={1080} height={1920} />
